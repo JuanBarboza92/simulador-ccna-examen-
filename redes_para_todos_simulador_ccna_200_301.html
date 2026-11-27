@@ -1,0 +1,2738 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Redes para Todos — Simulador Oficial CCNA (200-301)</title>
+  <!-- Favicon vectorial inline basado en el isotipo R de Redes para Todos -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 130'%3E%3Crect width='120' height='130' rx='24' fill='%23070b14'/%3E%3Cg fill='none' stroke='%231d9bf0' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M30 98 L30 22 L66 22 C86 22 98 34 98 51 C98 66 88 76 74 79 L100 108 L74 108 L51 81 L46 98'/%3E%3Cpath d='M51 81 L51 60 L71 60 C78 60 82 55 82 49 C82 43 78 39 71 39 L51 39'/%3E%3C/g%3E%3Ccircle cx='30' cy='104' r='6.5' fill='%231d9bf0'/%3E%3Ccircle cx='51' cy='80' r='6' fill='%2338bdf8'/%3E%3Ccircle cx='74' cy='79' r='6' fill='%2338bdf8'/%3E%3Ccircle cx='51' cy='39' r='6' fill='%2338bdf8'/%3E%3Ccircle cx='75' cy='41' r='5.5' fill='%2338bdf8'/%3E%3C/svg%3E" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              DEFAULT: '#1d9bf0',
+              light: '#38bdf8',
+              dark: '#0284c7',
+              bg: '#070b14',
+              card: '#0f172a',
+              border: '#1e293b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #070b14;
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .glass-card {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.94) 0%, rgba(10, 16, 30, 0.98) 100%);
+      border: 1px solid #1e293b;
+      box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.65);
+    }
+    .brand-glow {
+      filter: drop-shadow(0 0 18px rgba(29, 155, 240, 0.25));
+    }
+    .cli-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .cli-scroll::-webkit-scrollbar-track {
+      background: #050810;
+    }
+    .cli-scroll::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+    .cli-scroll::-webkit-scrollbar-thumb:hover {
+      background: #1d9bf0;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- Barra de Navegación Superior Pegajosa -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/90 bg-[#070b14]/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Isotipo Vectorial R + Nombre de Canal -->
+      <button onclick="app.goHome()" class="flex items-center gap-3 text-left group focus:outline-none">
+        <div class="w-10 h-10 rounded-xl bg-slate-900/90 border border-sky-500/30 flex items-center justify-center p-1.5 group-hover:border-sky-400 transition-colors brand-glow">
+          <!-- Isotipo SVG limpio de Redes para Todos (sin fondo negro ni marca de agua) -->
+          <svg viewBox="0 0 120 130" class="w-full h-full" aria-label="Isotipo Redes para Todos">
+            <g fill="none" stroke="#1d9bf0" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M28 100 L28 20 L66 20 C87 20 100 33 100 50 C100 66 89 77 74 80 L102 110 L75 110 L50 81 L32 100" />
+              <path d="M50 81 L50 59 L71 59 C78 59 83 54 83 48 C83 42 78 38 71 38 L50 38" />
+            </g>
+            <circle cx="28" cy="105" r="7" fill="#1d9bf0" />
+            <circle cx="50" cy="80" r="6.5" fill="#38bdf8" />
+            <circle cx="74" cy="80" r="6.5" fill="#38bdf8" />
+            <circle cx="50" cy="38" r="6.5" fill="#38bdf8" />
+            <circle cx="76" cy="40" r="6" fill="#38bdf8" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold tracking-tight text-white text-base sm:text-lg group-hover:text-sky-400 transition-colors">REDES PARA TODOS</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-sky-500/15 text-sky-400 border border-sky-500/30">CCNA 200-301</span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Simulador Técnico de Certificación y Laboratorios CLI</p>
+        </div>
+      </button>
+
+      <!-- Estado de Sesión Activa (Cronómetro y Progreso) -->
+      <div id="nav-session-controls" class="hidden flex items-center gap-3 sm:gap-5">
+        <div id="nav-timer-box" class="hidden items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 font-mono text-sm">
+          <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span id="nav-timer-text" class="font-bold text-slate-100">00:00</span>
+        </div>
+        <div class="text-right">
+          <div class="text-xs text-slate-400 font-medium">Progreso</div>
+          <div id="nav-progress-text" class="text-sm font-mono font-bold text-sky-400">1 / 30</div>
+        </div>
+        <button onclick="app.openConfirmModal()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 transition-colors">
+          Finalizar
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenedor Principal -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+
+    <!-- ==================== VISTA 1: INICIO / CONFIGURACIÓN ==================== -->
+    <section id="view-home" class="space-y-8">
+      <!-- Banner Hero con el Logo Completo Vectorial de Redes para Todos -->
+      <div class="glass-card rounded-3xl p-6 sm:p-10 relative overflow-hidden">
+        <div class="absolute -top-24 -right-24 w-80 h-80 bg-sky-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-blue-600/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10 flex flex-col items-center text-center max-w-4xl mx-auto">
+          <!-- Logo Completo Vectorial (Isotipo R + REDES PARA TODOS + Lema) con fondo transparente -->
+          <div class="w-full max-w-2xl mb-6 brand-glow">
+            <svg viewBox="0 0 820 220" class="w-full h-auto" role="img" aria-label="Redes para Todos - Formación técnica accesible en networking e infraestructura.">
+              <!-- Isotipo R de nodos y trazas de circuito -->
+              <g transform="translate(28, 18)">
+                <g fill="none" stroke="#1d9bf0" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M26 116 L26 22 L72 22 C96 22 112 37 112 58 C112 76 99 89 82 93 L114 128 L83 128 L53 94 L30 116" />
+                  <path d="M53 94 L53 68 L78 68 C87 68 92 62 92 55 C92 48 87 43 78 43 L53 43" />
+                </g>
+                <circle cx="26" cy="122" r="8" fill="#1d9bf0" />
+                <circle cx="53" cy="93" r="7.5" fill="#38bdf8" />
+                <circle cx="82" cy="93" r="7.5" fill="#38bdf8" />
+                <circle cx="53" cy="43" r="7.5" fill="#38bdf8" />
+                <circle cx="84" cy="45" r="7" fill="#38bdf8" />
+              </g>
+              <!-- Tipografía Principal -->
+              <text x="175" y="108" fill="#1d9bf0" font-family="Inter, system-ui, sans-serif" font-weight="800" font-size="52" letter-spacing="2.5">REDES PARA TODOS</text>
+              <!-- Línea sutil separadora -->
+              <line x1="175" y1="130" x2="788" y2="130" stroke="#1e293b" stroke-width="1.5" />
+              <!-- Frase / Lema del Canal -->
+              <text x="410" y="182" text-anchor="middle" fill="#38bdf8" font-family="Inter, system-ui, sans-serif" font-weight="500" font-size="23" letter-spacing="0.3">Formación técnica accesible en networking e infraestructura.</text>
+            </svg>
+          </div>
+
+          <p class="text-slate-300 text-sm sm:text-base max-w-2xl leading-relaxed">
+            Entrena con preguntas de nivel examen oficial <strong class="text-white">Cisco CCNA (200-301)</strong>, análisis de salidas <code class="font-mono text-sky-400 bg-sky-500/10 px-1.5 py-0.5 rounded">show</code> de Cisco IOS y <strong class="text-white">6 Laboratorios Simlet interactivos con terminal CLI real</strong>.
+          </p>
+        </div>
+      </div>
+
+      <!-- Panel de Configuración del Simulacro -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Columna Izquierda: Selección de Módulo -->
+        <div class="lg:col-span-7 glass-card rounded-3xl p-6 space-y-5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-6 rounded-full bg-sky-500"></span>
+              1. Selecciona el Módulo de Entrenamiento
+            </h2>
+            <span class="text-xs font-mono text-slate-400">Banco: 96 ítems</span>
+          </div>
+
+          <div id="module-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Generado dinámicamente por JS -->
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Parámetros y Arranque -->
+        <div class="lg:col-span-5 glass-card rounded-3xl p-6 flex flex-col justify-between space-y-6">
+          <div class="space-y-5">
+            <h2 class="text-lg font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-6 rounded-full bg-sky-500"></span>
+              2. Modo y Extensión
+            </h2>
+
+            <!-- Selector de Modo -->
+            <div class="space-y-2.5">
+              <label class="text-xs font-semibold uppercase tracking-wider text-slate-400">Modalidad de Evaluación</label>
+              <div class="grid grid-cols-2 gap-3">
+                <button type="button" id="btn-mode-study" onclick="app.setMode('study')" class="p-3.5 rounded-2xl border text-left transition-all">
+                  <div class="font-bold text-sm text-white flex items-center justify-between">
+                    <span>Modo Estudio</span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                  </div>
+                  <p class="text-xs text-slate-400 mt-1">Pistas técnicas, validación inmediata y explicaciones detalladas.</p>
+                </button>
+                <button type="button" id="btn-mode-exam" onclick="app.setMode('exam')" class="p-3.5 rounded-2xl border text-left transition-all">
+                  <div class="font-bold text-sm text-white flex items-center justify-between">
+                    <span>Examen Real</span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                  </div>
+                  <p class="text-xs text-slate-400 mt-1">Cronómetro (1.5 min/ítem), sin retroceso, escala oficial 1000 pts.</p>
+                </button>
+              </div>
+            </div>
+
+            <!-- Selector de Cantidad de Ítems -->
+            <div class="space-y-2.5">
+              <label class="text-xs font-semibold uppercase tracking-wider text-slate-400">Cantidad de Preguntas / Labs</label>
+              <div class="grid grid-cols-3 gap-2.5">
+                <button type="button" id="btn-len-15" onclick="app.setLength(15)" class="py-2.5 px-3 rounded-xl border font-mono text-sm font-semibold transition-all">15 ítems</button>
+                <button type="button" id="btn-len-30" onclick="app.setLength(30)" class="py-2.5 px-3 rounded-xl border font-mono text-sm font-semibold transition-all">30 ítems</button>
+                <button type="button" id="btn-len-all" onclick="app.setLength('all')" class="py-2.5 px-3 rounded-xl border font-mono text-sm font-semibold transition-all">Todos</button>
+              </div>
+            </div>
+
+            <!-- Toggle Orden Aleatorio -->
+            <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800">
+              <div>
+                <div class="text-sm font-semibold text-white">Mezclar preguntas aleatoriamente</div>
+                <div class="text-xs text-slate-400">Baraja el orden de los ítems en cada intento</div>
+              </div>
+              <button type="button" id="btn-shuffle" onclick="app.toggleShuffle()" class="w-12 h-7 rounded-full transition-colors p-1 bg-sky-500 flex items-center">
+                <span id="shuffle-dot" class="w-5 h-5 rounded-full bg-white shadow transform translate-x-5 transition-transform"></span>
+              </button>
+            </div>
+          </div>
+
+          <button onclick="app.startSession()" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold text-base shadow-lg shadow-sky-500/25 transition-all flex items-center justify-center gap-2">
+            <span>Iniciar Simulador CCNA</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VISTA 2: SESIÓN DE EXAMEN / LAB CLI ==================== -->
+    <section id="view-session" class="hidden space-y-6">
+      <!-- Barra de Progreso Superior -->
+      <div class="glass-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="q-module-badge" class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-sky-500/15 text-sky-400 border border-sky-500/30">CCNA 1: ITN</span>
+          <span id="q-domain-badge" class="px-3 py-1 rounded-full text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700">Network Fundamentals</span>
+          <span id="q-type-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">Selección Única</span>
+        </div>
+        <div class="flex items-center gap-3 w-full sm:w-64">
+          <div class="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div id="session-progress-bar" class="h-full bg-gradient-to-r from-sky-500 to-blue-500 transition-all duration-300" style="width: 5%"></div>
+          </div>
+          <span id="session-percent-text" class="text-xs font-mono text-slate-400 w-10 text-right">5%</span>
+        </div>
+      </div>
+
+      <!-- Contenedor Dinámico de Pregunta Teórica o Laboratorio Simlet CLI -->
+      <div id="question-stage" class="space-y-6"></div>
+
+      <!-- Controles de Navegación Inferior -->
+      <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <button id="btn-prev" onclick="app.prevItem()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-slate-200 font-semibold text-sm transition-colors flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+          <span>Anterior</span>
+        </button>
+
+        <div class="flex items-center gap-2.5">
+          <button id="btn-hint" onclick="app.toggleHint()" class="px-4 py-2.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 font-semibold text-sm transition-colors">
+            💡 Pista Técnica
+          </button>
+          <button id="btn-verify" onclick="app.verifyCurrent()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition-colors">
+            Comprobar Respuesta
+          </button>
+          <button id="btn-next" onclick="app.nextItem()" class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-white font-bold text-sm transition-colors flex items-center gap-2">
+            <span id="btn-next-label">Siguiente</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VISTA 3: INFORME FINAL DE RESULTADOS ==================== -->
+    <section id="view-results" class="hidden space-y-8">
+      <!-- Tarjeta Certificado / Reporte con Logo Completo de Redes para Todos -->
+      <div class="glass-card rounded-3xl p-6 sm:p-10 border-sky-500/30 relative overflow-hidden">
+        <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-sky-400 via-blue-500 to-emerald-400"></div>
+
+        <!-- Cabecera Oficial de Marca en el Reporte -->
+        <div class="flex flex-col items-center text-center border-b border-slate-800 pb-8 mb-8">
+          <div class="w-full max-w-lg mb-4">
+            <svg viewBox="0 0 820 220" class="w-full h-auto" role="img" aria-label="Redes para Todos - Informe Oficial de Resultados">
+              <g transform="translate(28, 18)">
+                <g fill="none" stroke="#1d9bf0" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M26 116 L26 22 L72 22 C96 22 112 37 112 58 C112 76 99 89 82 93 L114 128 L83 128 L53 94 L30 116" />
+                  <path d="M53 94 L53 68 L78 68 C87 68 92 62 92 55 C92 48 87 43 78 43 L53 43" />
+                </g>
+                <circle cx="26" cy="122" r="8" fill="#1d9bf0" />
+                <circle cx="53" cy="93" r="7.5" fill="#38bdf8" />
+                <circle cx="82" cy="93" r="7.5" fill="#38bdf8" />
+                <circle cx="53" cy="43" r="7.5" fill="#38bdf8" />
+                <circle cx="84" cy="45" r="7" fill="#38bdf8" />
+              </g>
+              <text x="175" y="108" fill="#1d9bf0" font-family="Inter, system-ui, sans-serif" font-weight="800" font-size="52" letter-spacing="2.5">REDES PARA TODOS</text>
+              <line x1="175" y1="130" x2="788" y2="130" stroke="#1e293b" stroke-width="1.5" />
+              <text x="410" y="182" text-anchor="middle" fill="#38bdf8" font-family="Inter, system-ui, sans-serif" font-weight="500" font-size="23" letter-spacing="0.3">Formación técnica accesible en networking e infraestructura.</text>
+            </svg>
+          </div>
+          <span class="px-3.5 py-1 rounded-full text-xs font-mono font-semibold bg-slate-900 text-sky-400 border border-sky-500/30">
+            INFORME DE EVALUACIÓN • CISCO CCNA (200-301)
+          </span>
+        </div>
+
+        <!-- Puntuación Escala 1000 Puntos + Desglose por Dominios -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-5 flex flex-col items-center text-center p-6 rounded-2xl bg-slate-900/90 border border-slate-800">
+            <div class="text-xs uppercase tracking-widest text-slate-400 font-semibold mb-2">Puntuación Oficial Estimada</div>
+            <div id="res-score-number" class="text-5xl sm:text-6xl font-black font-mono text-white tracking-tight">880</div>
+            <div class="text-xs font-mono text-slate-400 mt-1">Escala: 300 – 1000 pts (Mínimo aprobado: 825)</div>
+
+            <div id="res-status-badge" class="mt-5 px-5 py-2 rounded-full font-extrabold text-sm tracking-wide bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+              APROBADO (PASS)
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 w-full mt-6 pt-5 border-t border-slate-800 text-center">
+              <div>
+                <div class="text-xs text-slate-400">Correctas</div>
+                <div id="res-correct-count" class="text-lg font-mono font-bold text-emerald-400">26/30</div>
+              </div>
+              <div>
+                <div class="text-xs text-slate-400">Precisión</div>
+                <div id="res-accuracy" class="text-lg font-mono font-bold text-sky-400">87%</div>
+              </div>
+              <div>
+                <div class="text-xs text-slate-400">Tiempo</div>
+                <div id="res-time-spent" class="text-lg font-mono font-bold text-slate-200">14:20</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 space-y-4">
+            <h3 class="text-base font-bold text-white">Rendimiento por Dominio Oficial Cisco 200-301</h3>
+            <div id="res-domain-bars" class="space-y-3.5"></div>
+          </div>
+        </div>
+
+        <div class="mt-8 pt-6 border-t border-slate-800 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-2">
+            <button id="filter-rev-all" onclick="app.renderReviewList('all')" class="px-4 py-2 rounded-xl text-xs font-bold bg-sky-500 text-white">Ver Todas</button>
+            <button id="filter-rev-wrong" onclick="app.renderReviewList('wrong')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">Solo Falladas</button>
+          </div>
+          <button onclick="app.goHome()" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm border border-slate-700 transition-colors">
+            Nuevo Simulacro
+          </button>
+        </div>
+      </div>
+
+      <!-- Revisión Detallada de Preguntas -->
+      <div id="res-review-list" class="space-y-4"></div>
+    </section>
+  </main>
+
+  <!-- Modal de Confirmación Personalizado (Sin alert/confirm nativos) -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-md w-full p-6 space-y-5 border-slate-700">
+      <h3 class="text-lg font-bold text-white">¿Finalizar simulacro ahora?</h3>
+      <p class="text-sm text-slate-300">Se evaluarán las respuestas registradas hasta este momento y se generará tu informe de resultados de Redes para Todos.</p>
+      <div class="flex items-center justify-end gap-3">
+        <button onclick="app.closeConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold">Continuar</button>
+        <button onclick="app.finishSession()" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-sm font-bold">Ver Resultados</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pie de Página -->
+  <footer class="border-t border-slate-800/80 py-6 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-sky-400">REDES PARA TODOS</span>
+        <span>•</span>
+        <span>Formación técnica accesible en networking e infraestructura.</span>
+      </div>
+      <div>Simulador de estudio CCNA (200-301) • Cisco IOS CLI &amp; Routing/Switching</div>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // BANCO DE DATOS TÉCNICO CCNA (200-301): 90 PREGUNTAS + 6 LABS SIMLET CLI
+    // =========================================================================
+    const CCNA_QUESTIONS = [
+      // --- CCNA 1: INTRODUCTION TO NETWORKS (ITN) - 30 PREGUNTAS ---
+      {
+        id: "ITN-01", module: "ITN", domain: "Network Fundamentals", multi: false,
+        question: "¿Qué PDU (Protocol Data Unit) corresponde a la Capa 2 (Enlace de Datos) del modelo OSI y qué direcciones utiliza para el reenvío local?",
+        options: [
+          "Paquete; direcciones IPv4 o IPv6 de origen y destino",
+          "Trama (Frame); direcciones físicas MAC de origen y destino",
+          "Segmento; números de puerto TCP o UDP",
+          "Bit; señales eléctricas u ópticas en el medio"
+        ],
+        answer: [1],
+        hint: "En Capa 2 los switches leen el encabezado Ethernet antes de desencapsular el paquete IP.",
+        explanation: "En la Capa 2 (Enlace de Datos), los datos se encapsulan en Tramas (Frames) que contienen direcciones MAC de 48 bits."
+      },
+      {
+        id: "ITN-02", module: "ITN", domain: "Network Fundamentals", multi: false,
+        question: "Un ingeniero conecta dos edificios separados por 2.4 kilómetros mediante fibra óptica. ¿Qué tipo de fibra y fuente de luz debe emplear?",
+        options: [
+          "Fibra Multimodo (MMF) con transmisores LED",
+          "Fibra Monomodo (SMF) con transmisores Láser",
+          "Cable UTP Categoría 6A con conectores RJ-45",
+          "Fibra Multimodo OM4 con VCSEL a 850 nm"
+        ],
+        answer: [1],
+        hint: "La fibra multimodo suele limitarse a enlaces intra-edificio de hasta 300-550 metros.",
+        explanation: "La fibra monomodo (SMF) utiliza un núcleo estrecho (~9 micras) y láser para eliminar la dispersión modal, alcanzando decenas de kilómetros."
+      },
+      {
+        id: "ITN-03", module: "ITN", domain: "Network Fundamentals", multi: true,
+        question: "Seleccione DOS direcciones IPv4 privadas válidas definidas en el estándar RFC 1918. (Elija dos)",
+        options: [
+          "172.15.254.1",
+          "172.24.10.5",
+          "192.167.10.1",
+          "10.255.0.1",
+          "169.254.12.8"
+        ],
+        answer: [1, 3],
+        hint: "Los rangos RFC 1918 son 10.0.0.0/8, 172.16.0.0/12 (172.16 a 172.31) y 192.168.0.0/16.",
+        explanation: "172.24.10.5 pertenece al bloque 172.16.0.0/12 y 10.255.0.1 pertenece a 10.0.0.0/8. 169.254.x.x es APIPA (link-local)."
+      },
+      {
+        id: "ITN-04", module: "ITN", domain: "Network Access", multi: false,
+        question: "Un host en la red 192.168.10.0/24 necesita enviar un paquete a 8.8.8.8 por primera vez. ¿Qué dirección IPv4 buscará mediante una solicitud ARP?",
+        options: [
+          "8.8.8.8 directamente en la LAN local",
+          "La dirección IP de la puerta de enlace predeterminada (Default Gateway)",
+          "La dirección de broadcast 192.168.10.255",
+          "La dirección MAC FF:FF:FF:FF:FF:FF"
+        ],
+        answer: [1],
+        hint: "ARP es un protocolo de Capa 2 que no atraviesa routers.",
+        explanation: "Cuando el destino está fuera de la subred local, el host envía una solicitud ARP para resolver la dirección MAC de su Default Gateway."
+      },
+      {
+        id: "ITN-05", module: "ITN", domain: "IP Connectivity", multi: false,
+        question: "¿Cuántas direcciones IP utilizables para hosts proporciona una subred con máscara /27 (255.255.255.224)?",
+        options: [
+          "14 hosts",
+          "30 hosts",
+          "32 hosts",
+          "62 hosts"
+        ],
+        answer: [1],
+        hint: "Quedan 5 bits para la porción de host (32 - 27 = 5). Calcula 2^5 - 2.",
+        explanation: "Con 5 bits de host se obtienen 2^5 = 32 direcciones totales; restando red y broadcast quedan 30 direcciones utilizables."
+      },
+      {
+        id: "ITN-06", module: "ITN", domain: "IP Connectivity", multi: false,
+        question: "Dada la dirección IPv4 192.168.45.138/26, ¿cuál es su dirección de red y su dirección de broadcast?",
+        options: [
+          "Red: 192.168.45.0 | Broadcast: 192.168.45.255",
+          "Red: 192.168.45.128 | Broadcast: 192.168.45.191",
+          "Red: 192.168.45.128 | Broadcast: 192.168.45.255",
+          "Red: 192.168.45.64 | Broadcast: 192.168.45.127"
+        ],
+        answer: [1],
+        hint: "El salto de subred en /26 es 64 (0, 64, 128, 192).",
+        explanation: "138 cae en el bloque que inicia en 128 y termina antes de 192, por lo que la red es .128 y el broadcast .191."
+      },
+      {
+        id: "ITN-07", module: "ITN", domain: "IP Connectivity", multi: false,
+        question: "En diseño VLSM, ¿qué máscara de subred es la más eficiente para un enlace serial o Ethernet punto a punto entre dos routers?",
+        options: [
+          "/28 (255.255.255.240)",
+          "/29 (255.255.255.248)",
+          "/30 (255.255.255.252)",
+          "/32 (255.255.255.255)"
+        ],
+        answer: [2],
+        hint: "Un enlace punto a punto solo requiere 2 direcciones IP asignables.",
+        explanation: "La máscara /30 deja 2 bits de host (2^2 - 2 = 2 hosts), evitando el desperdicio de direcciones IPv4."
+      },
+      {
+        id: "ITN-08", module: "ITN", domain: "Network Fundamentals", multi: false,
+        question: "¿Cuál es la representación comprimida válida según RFC 5952 para la dirección IPv6 2001:0db8:0000:0000:0a00:0000:0000:0001?",
+        options: [
+          "2001:db8::a00::1",
+          "2001:db8::a00:0:0:1",
+          "2001:db8:0:0:a::1",
+          "2001:0db8::a00:0:0:1"
+        ],
+        answer: [1],
+        hint: "El doble dos puntos (::) solo puede usarse una vez en toda la dirección IPv6.",
+        explanation: "Se omiten ceros a la izquierda en cada hexteto y se usa '::' una sola vez para el grupo consecutivo de ceros más largo."
+      },
+      {
+        id: "ITN-09", module: "ITN", domain: "Network Fundamentals", multi: false,
+        question: "¿Qué rango de prefijo identifica siempre a una dirección IPv6 Unicast Link-Local?",
+        options: [
+          "FC00::/7",
+          "FF00::/8",
+          "FE80::/10",
+          "2000::/3"
+        ],
+        answer: [2],
+        hint: "Estas direcciones son obligatorias en toda interfaz IPv6 habilitada y no son enrutables.",
+        explanation: "Las direcciones Link-Local utilizan el prefijo FE80::/10 y permiten la comunicación dentro del mismo enlace local."
+      },
+      {
+        id: "ITN-10", module: "ITN", domain: "IP Services", multi: false,
+        question: "Un host IPv6 obtiene su prefijo de red desde un mensaje Router Advertisement (RA) y genera su Interface ID de 64 bits de forma autónoma sin servidor DHCPv6. ¿Cómo se llama este mecanismo?",
+        options: [
+          "DHCPv6 Stateful",
+          "SLAAC (Stateless Address Autoconfiguration)",
+          "NDP Neighbor Solicitation",
+          "IPv6 Anycast Discovery"
+        ],
+        answer: [1],
+        hint: "Utiliza ICMPv6 tipo 133 (RS) y 134 (RA).",
+        explanation: "SLAAC permite que un host configure su dirección Global Unicast combinando el prefijo del RA con un ID de interfaz de 64 bits."
+      },
+      {
+        id: "ITN-11", module: "ITN", domain: "Network Fundamentals", multi: false,
+        question: "Si un dispositivo genera su Interface ID IPv6 de 64 bits usando EUI-64 a partir de la MAC 00:1A:2B:3C:4D:5E, ¿qué valor hexadecimal se inserta en el centro?",
+        options: [
+          "FFFF",
+          "FFFE",
+          "FE80",
+          "0000"
+        ],
+        answer: [1],
+        hint: "Una MAC tiene 48 bits y se necesitan 16 bits adicionales para llegar a 64 bits.",
+        explanation: "El proceso EUI-64 divide la dirección MAC por la mitad, inserta FFFE en el centro e invierte el séptimo bit (U/L)."
+      },
+      {
+        id: "ITN-12", module: "ITN", domain: "Network Fundamentals", multi: true,
+        question: "¿Qué DOS características diferencian al protocolo UDP frente a TCP en la Capa 4? (Elija dos)",
+        options: [
+          "Establece conexión previa mediante saludo de 3 vías (3-way handshake)",
+          "Es un protocolo sin conexión (connectionless) con menor sobrecarga de encabezado",
+          "Garantiza la retransmisión de segmentos perdidos mediante ACK",
+          "No realiza control de flujo ni reordenamiento de datagramas",
+          "Utiliza ventanas deslizantes dinámicas"
+        ],
+        answer: [1, 3],
+        hint: "UDP es ideal para voz, video en tiempo real y consultas DNS.",
+        explanation: "UDP tiene un encabezado fijo de solo 8 bytes, no establece sesión ni retransmite paquetes perdidos."
+      },
+      {
+        id: "ITN-13", module: "ITN", domain: "IP Services", multi: false,
+        question: "¿Cuál es la secuencia exacta de mensajes en el proceso DORA de asignación de direcciones IPv4 mediante DHCP?",
+        options: [
+          "Offer -> Discover -> Request -> Acknowledge",
+          "Discover -> Offer -> Request -> Acknowledge",
+          "Discover -> Request -> Offer -> Acknowledge",
+          "Request -> Offer -> Discover -> Acknowledge"
+        ],
+        answer: [1],
+        hint: "El cliente primero descubre servidores mediante broadcast y al final el servidor confirma.",
+        explanation: "DORA significa: DHCP Discover (cliente), DHCP Offer (servidor), DHCP Request (cliente) y DHCP Ack (servidor)."
+      },
+      {
+        id: "ITN-14", module: "ITN", domain: "Security Fundamentals", multi: false,
+        question: "Al configurar acceso remoto seguro por SSH en un switch Cisco IOS, ¿qué comando es obligatorio antes de ejecutar 'crypto key generate rsa'?",
+        options: [
+          "transport input telnet",
+          "ip domain-name redesparatodos.local",
+          "service password-encryption",
+          "enable secret cisco"
+        ],
+        answer: [1],
+        hint: "IOS necesita el nombre del host y el dominio para construir el par de claves RSA.",
+        explanation: "Cisco IOS exige configurar tanto un hostname distinto al predeterminado como un 'ip domain-name' antes de generar claves RSA."
+      },
+      {
+        id: "ITN-15", module: "ITN", domain: "Network Access", multi: false,
+        question: "Analice la salida del comando en un switch Cisco. ¿Qué acción tomará el switch si recibe una trama destinada a la MAC 0050.7966.6805?",
+        exhibit: "Switch# show mac address-table\n          Mac Address Table\n-------------------------------------------\nVlan    Mac Address       Type        Ports\n----    -----------       --------    -----\n  10    000c.294f.8e11    DYNAMIC     Gi0/1\n  10    0050.7966.6802    DYNAMIC     Gi0/2",
+        options: [
+          "Descartará la trama inmediatamente",
+          "Inundará (flood) la trama por todos los puertos de la VLAN 10 excepto el puerto de origen",
+          "Enviará la trama únicamente por Gi0/1",
+          "Enviará un mensaje ICMP Destination Unreachable"
+        ],
+        answer: [1],
+        hint: "La dirección MAC destino no figura en la tabla CAM.",
+        explanation: "Ante una trama unicast desconocida (Unknown Unicast), el switch realiza flooding por todos los puertos activos de esa misma VLAN excepto por el que ingresó."
+      },
+      {
+        id: "ITN-16", module: "ITN", domain: "Network Fundamentals", multi: false,
+        question: "¿Qué tipo de cable UTP se requiere para conectar directamente dos switches antiguos que no soporten Auto-MDIX?",
+        options: [
+          "Cable directo (Straight-Through T568B en ambos extremos)",
+          "Cable cruzado (Crossover: T568A en un extremo y T568B en el otro)",
+          "Cable Rollover (Consola)",
+          "Cable coaxial RG-6"
+        ],
+        answer: [1],
+        hint: "Dispositivos iguales transmiten por los mismos pines (1 y 2).",
+        explanation: "Para interconectar dispositivos similares sin Auto-MDIX (switch-switch o router-router) se usa un cable cruzado (T568A a T568B)."
+      },
+      {
+        id: "ITN-17", module: "ITN", domain: "Network Fundamentals", multi: false,
+        question: "¿Qué campo del encabezado IPv4 evita que un paquete circule indefinidamente en la red si existe un bucle de enrutamiento?",
+        options: [
+          "Header Checksum",
+          "Time to Live (TTL)",
+          "Protocol",
+          "Fragment Offset"
+        ],
+        answer: [1],
+        hint: "Cada router decrementa este contador en 1 antes de reenviar el paquete.",
+        explanation: "Cuando el campo TTL llega a 0, el router descarta el paquete y envía un mensaje ICMP Time Exceeded al origen."
+      },
+      {
+        id: "ITN-18", module: "ITN", domain: "Network Fundamentals", multi: false,
+        question: "En Cisco IOS, ¿qué combinación de teclas permite regresar directamente al modo EXEC privilegiado (Router#) desde cualquier submodo de configuración?",
+        options: [
+          "Ctrl + C o Ctrl + Z",
+          "Ctrl + Shift + 6",
+          "Tab",
+          "Ctrl + A"
+        ],
+        answer: [0],
+        hint: "El comando equivalente escrito es 'end'.",
+        explanation: "Tanto Ctrl+Z como el comando 'end' salen directamente al modo EXEC privilegiado (#)."
+      },
+      {
+        id: "ITN-19", module: "ITN", domain: "Network Fundamentals", multi: false,
+        question: "¿Cuál es el propósito del comando 'copy running-config startup-config' en un dispositivo Cisco?",
+        options: [
+          "Cargar la configuración de respaldo desde la NVRAM hacia la RAM",
+          "Guardar la configuración activa de la RAM en la NVRAM para que persista tras un reinicio",
+          "Borrar toda la configuración del equipo",
+          "Actualizar la imagen del sistema operativo IOS en la memoria Flash"
+        ],
+        answer: [1],
+        hint: "La memoria RAM es volátil; la NVRAM conserva los datos sin energía.",
+        explanation: "Copia el archivo running-config (RAM) al startup-config (NVRAM) para evitar perder cambios al reiniciar."
+      },
+      {
+        id: "ITN-20", module: "ITN", domain: "Network Fundamentals", multi: false,
+        question: "¿Qué direcciones IPv4 están reservadas para pruebas de bucle invertido (Loopback) en el propio host local?",
+        options: [
+          "127.0.0.0/8",
+          "169.254.0.0/16",
+          "224.0.0.0/4",
+          "0.0.0.0/8"
+        ],
+        answer: [0],
+        hint: "La dirección más conocida de este bloque es 127.0.0.1.",
+        explanation: "Todo el bloque 127.0.0.0/8 está reservado para loopback local y verificar la pila TCP/IP del sistema."
+      },
+      {
+        id: "ITN-21", module: "ITN", domain: "Network Fundamentals", multi: false,
+        question: "¿Qué comando se utiliza en Windows o Linux para visualizar la ruta salto a salto que siguen los paquetes hasta un destino utilizando mensajes ICMP/UDP con TTL incremental?",
+        options: [
+          "arp -a",
+          "tracert / traceroute",
+          "nslookup",
+          "netstat -r"
+        ],
+        answer: [1],
+        hint: "Envía paquetes empezando con TTL=1, luego TTL=2, TTL=3...",
+        explanation: "traceroute (tracert en Windows) incrementa el valor TTL en cada sonda para descubrir cada router intermedio."
+      },
+      {
+        id: "ITN-22", module: "ITN", domain: "IP Services", multi: false,
+        question: "¿Qué puertos bien conocidos utilizan los protocolos DNS, HTTPS y SSH respectivamente?",
+        options: [
+          "53, 443, 22",
+          "67, 80, 23",
+          "53, 80, 22",
+          "69, 443, 21"
+        ],
+        answer: [0],
+        hint: "Telnet usa 23 y HTTP usa 80.",
+        explanation: "DNS utiliza el puerto 53 (UDP/TCP), HTTPS el puerto 443 (TCP) y SSH el puerto 22 (TCP)."
+      },
+      {
+        id: "ITN-23", module: "ITN", domain: "Network Fundamentals", multi: false,
+        question: "¿Cuál es la dirección de broadcast de subred para el host 10.16.75.200/19?",
+        options: [
+          "10.16.95.255",
+          "10.16.255.255",
+          "10.16.79.255",
+          "10.31.255.255"
+        ],
+        answer: [0],
+        hint: "En /19 la máscara es 255.255.224.0; el salto en el tercer octeto es de 32 (0, 32, 64, 96...).",
+        explanation: "75 pertenece al bloque 64-95 en el tercer octeto. Por tanto, la red es 10.16.64.0 y el broadcast es 10.16.95.255."
+      },
+      {
+        id: "ITN-24", module: "ITN", domain: "Network Fundamentals", multi: false,
+        question: "Durante la encapsulación de datos desde la capa de aplicación hacia la capa física, ¿cuál es el orden correcto?",
+        options: [
+          "Datos -> Paquete -> Segmento -> Trama -> Bits",
+          "Datos -> Segmento -> Paquete -> Trama -> Bits",
+          "Datos -> Trama -> Paquete -> Segmento -> Bits",
+          "Segmento -> Datos -> Paquete -> Trama -> Bits"
+        ],
+        answer: [1],
+        hint: "Transporte segmenta, Red empaqueta y Enlace entrampa.",
+        explanation: "El orden descendente es: Datos (Capa 7-5), Segmento (Capa 4), Paquete (Capa 3), Trama (Capa 2) y Bits (Capa 1)."
+      },
+      {
+        id: "ITN-25", module: "ITN", domain: "Network Fundamentals", multi: false,
+        question: "¿Qué dirección IPv6 multicast representa a 'Todos los routers IPv6' en el segmento local?",
+        options: [
+          "FF02::1",
+          "FF02::2",
+          "FF02::5",
+          "FF02::1:FF00:0/104"
+        ],
+        answer: [1],
+        hint: "FF02::1 es todos los nodos; el siguiente número identifica a todos los routers.",
+        explanation: "FF02::2 es la dirección multicast de ámbito de enlace para todos los routers IPv6."
+      },
+      {
+        id: "ITN-26", module: "ITN", domain: "Network Access", multi: false,
+        question: "¿Qué ventaja principal ofrece el método de conmutación Store-and-Forward frente a Cut-Through en un switch Cisco?",
+        options: [
+          "Menor latencia en tramas grandes",
+          "Verifica la secuencia FCS (CRC) para descartar tramas corruptas antes de reenviarlas",
+          "Lee únicamente los primeros 6 bytes de la trama",
+          "No requiere memoria intermedia (buffers)"
+        ],
+        answer: [1],
+        hint: "Store-and-Forward recibe la trama completa antes de tomar la decisión de reenvío.",
+        explanation: "Store-and-Forward almacena toda la trama y calcula el CRC del campo FCS, evitando propagar tramas dañadas."
+      },
+      {
+        id: "ITN-27", module: "ITN", domain: "Security Fundamentals", multi: false,
+        question: "¿Qué comando cifra las contraseñas en texto plano (como console y vty) dentro del archivo running-config de Cisco IOS?",
+        options: [
+          "enable secret",
+          "service password-encryption",
+          "security passwords min-length 10",
+          "username admin secret 5"
+        ],
+        answer: [1],
+        hint: "Aplica cifrado Tipo 7 reversible para evitar lectura casual en 'show running-config'.",
+        explanation: "El comando global 'service password-encryption' oculta todas las contraseñas en texto claro del archivo de configuración."
+      },
+      {
+        id: "ITN-28", module: "ITN", domain: "Network Fundamentals", multi: false,
+        question: "Un administrador observa que un PC tiene configurada la dirección 169.254.88.14/16. ¿Cuál es la causa más probable?",
+        options: [
+          "El PC está conectado a una red IPv6 exclusivamente",
+          "El PC está configurado por DHCP pero no pudo contactar con ningún servidor DHCP",
+          "El PC tiene una dirección IP pública estática",
+          "Existe un conflicto de dirección MAC en el switch"
+        ],
+        answer: [1],
+        hint: "Este rango corresponde a APIPA (Automatic Private IP Addressing).",
+        explanation: "Cuando falla la solicitud DHCP en Windows/macOS, el sistema autoasigna una dirección APIPA en 169.254.0.0/16."
+      },
+      {
+        id: "ITN-29", module: "ITN", domain: "Network Fundamentals", multi: false,
+        question: "¿Qué significa que una interfaz de router muestre 'Serial0/0/0 is up, line protocol is down'?",
+        options: [
+          "La interfaz está apagada administrativamente con shutdown",
+          "Hay señal física de Capa 1, pero existe un problema de Capa 2 (encapsulación, reloj o keepalives)",
+          "La interfaz funciona correctamente",
+          "El cable está desconectado"
+        ],
+        answer: [1],
+        hint: "El primer estado refleja Capa 1 y el segundo ('line protocol') refleja Capa 2.",
+        explanation: "Up/Down indica conectividad física válida (Capa 1), pero fallo de negociación o encapsulación en Capa 2."
+      },
+      {
+        id: "ITN-30", module: "ITN", domain: "Network Fundamentals", multi: false,
+        question: "En TCP, ¿qué mecanismo permite al receptor indicar al emisor cuántos bytes puede recibir antes de esperar un acuse de recibo?",
+        options: [
+          "Three-Way Handshake",
+          "Window Size (Tamaño de Ventana / Control de Flujo)",
+          "Sequence Number",
+          "Urgent Pointer"
+        ],
+        answer: [1],
+        hint: "Evita desbordar el buffer del dispositivo receptor.",
+        explanation: "El campo Window Size de TCP gestiona el control de flujo dinámico entre emisor y receptor."
+      },
+
+      // --- CCNA 2: SWITCHING, ROUTING, AND WIRELESS ESSENTIALS (SRWE) - 30 PREGUNTAS ---
+      {
+        id: "SRWE-01", module: "SRWE", domain: "Network Access", multi: false,
+        question: "¿Cómo identifica un enlace troncal IEEE 802.1Q a qué VLAN pertenece cada trama Ethernet que atraviesa el enlace?",
+        options: [
+          "Encapsulando toda la trama dentro de un encabezado ISL de 30 bytes",
+          "Insertando una etiqueta (Tag) de 4 bytes con un campo VID de 12 bits dentro del encabezado Ethernet",
+          "Modificando la dirección MAC de origen",
+          "Utilizando subinterfaces GRE"
+        ],
+        answer: [1],
+        hint: "802.1Q inserta un campo entre la MAC origen y el EtherType.",
+        explanation: "El estándar IEEE 802.1Q inserta una etiqueta de 4 bytes donde 12 bits identifican el VLAN ID (hasta 4094 VLANs)."
+      },
+      {
+        id: "SRWE-02", module: "SRWE", domain: "Network Access", multi: false,
+        question: "¿Qué ocurre con las tramas pertenecientes a la VLAN Nativa cuando cruzan un enlace troncal 802.1Q configurado por defecto?",
+        options: [
+          "Se etiquetan con VLAN ID 4095",
+          "Se transmiten sin etiqueta (untagged)",
+          "Se descartan automáticamente por seguridad",
+          "Se envían únicamente por el puerto de consola"
+        ],
+        answer: [1],
+        hint: "Por defecto en Cisco, la VLAN nativa es la VLAN 1.",
+        explanation: "Las tramas de la VLAN nativa viajan sin etiqueta 802.1Q; ambos extremos del trunk deben coincidir para evitar errores CDP y VLAN hopping."
+      },
+      {
+        id: "SRWE-03", module: "SRWE", domain: "Network Access", multi: false,
+        question: "Un puerto de switch está configurado con 'switchport mode dynamic auto' y se conecta a otro puerto con 'switchport mode dynamic auto'. ¿Cuál será el estado resultante del enlace?",
+        options: [
+          "Troncal (Trunk)",
+          "Acceso (Access)",
+          "Error-Disabled",
+          "EtherChannel activo"
+        ],
+        answer: [1],
+        hint: "Dynamic Auto es pasivo; espera que el otro extremo inicie la negociación DTP.",
+        explanation: "Dos puertos en modo 'dynamic auto' nunca negocian un enlace troncal entre sí; ambos permanecen como puertos de acceso."
+      },
+      {
+        id: "SRWE-04", module: "SRWE", domain: "IP Connectivity", multi: false,
+        question: "Al configurar enrutamiento Inter-VLAN mediante 'Router-on-a-Stick', ¿qué comando es indispensable en cada subinterfaz del router para asociarla a la VLAN 20?",
+        options: [
+          "switchport access vlan 20",
+          "encapsulation dot1Q 20",
+          "ip helper-address 192.168.20.1",
+          "vlan 20"
+        ],
+        answer: [1],
+        hint: "El router debe entender el etiquetado 802.1Q en la subinterfaz (ej. Gi0/0.20).",
+        explanation: "El comando 'encapsulation dot1Q <vlan-id>' habilita el etiquetado 802.1Q en la subinterfaz antes de asignar la dirección IP."
+      },
+      {
+        id: "SRWE-05", module: "SRWE", domain: "Network Access", multi: false,
+        question: "¿Cómo elige el protocolo Spanning Tree (STP / Rapid PVST+) qué switch será el Root Bridge (Puente Raíz) de la topología?",
+        options: [
+          "El switch con la dirección IP de gestión más alta",
+          "El switch con el Bridge ID (BID) más bajo (Prioridad + dirección MAC)",
+          "El switch con mayor número de puertos Gigabit",
+          "El switch que lleve más tiempo encendido"
+        ],
+        answer: [1],
+        hint: "La prioridad por defecto es 32768 más el ID de VLAN extendido.",
+        explanation: "STP elige como Root Bridge al switch cuyo Bridge ID (Prioridad de 16 bits + MAC de 48 bits) tenga el valor numérico más bajo."
+      },
+      {
+        id: "SRWE-06", module: "SRWE", domain: "Network Access", multi: true,
+        question: "¿Qué DOS funcionalidades de protección de Spanning Tree deben habilitarse en puertos de acceso conectados exclusivamente a estaciones finales (PCs)? (Elija dos)",
+        options: [
+          "PortFast",
+          "Root Guard",
+          "BPDU Guard",
+          "Loop Guard",
+          "UDLD Aggressive"
+        ],
+        answer: [0, 2],
+        hint: "Uno acelera la transición a Forwarding y el otro bloquea el puerto si alguien conecta un switch no autorizado.",
+        explanation: "PortFast evita esperar 30 segundos (Listening/Learning) en puertos de usuario, y BPDU Guard pone el puerto en err-disabled si recibe una BPDU."
+      },
+      {
+        id: "SRWE-07", module: "SRWE", domain: "Network Access", multi: false,
+        question: "Observe la salida de 'show etherchannel summary'. ¿Qué indica la bandera '(SD)' junto al grupo Po1?",
+        exhibit: "Group  Port-channel  Protocol    Ports\n------+-------------+-----------+-----------------------------------------------\n1      Po1(SD)         LACP      Gi0/1(I)    Gi0/2(I)",
+        options: [
+          "El EtherChannel está operando en Capa 3 y activo",
+          "El Port-Channel está en Capa 2 (S) pero caído/inactivo (D) porque los puertos miembros están individuales (I)",
+          "Los puertos están suspendidos por Port Security",
+          "El protocolo configurado es PAgP en modo Desirable"
+        ],
+        answer: [1],
+        hint: "S = Layer 2 (Switched), D = Down, I = Stand-alone.",
+        explanation: "(SD) significa Switched (Capa 2) y Down (Caído). Los puertos Gi0/1 y Gi0/2 aparecen con (I) porque no están recibiendo paquetes LACP compatibles del vecino."
+      },
+      {
+        id: "SRWE-08", module: "SRWE", domain: "Network Access", multi: false,
+        question: "¿Qué combinación de modos LACP formará exitosamente un EtherChannel activo entre dos switches Cisco?",
+        options: [
+          "Passive en el Switch A y Passive en el Switch B",
+          "Active en el Switch A y Passive en el Switch B",
+          "On en el Switch A y Active en el Switch B",
+          "Desirable en el Switch A y Active en el Switch B"
+        ],
+        answer: [1],
+        hint: "Al menos un extremo debe iniciar activamente la negociación LACP.",
+        explanation: "Active + Active o Active + Passive forman un canal LACP. Passive + Passive nunca inicia negociación, y Desirable es de PAgP."
+      },
+      {
+        id: "SRWE-09", module: "SRWE", domain: "Security Fundamentals", multi: false,
+        question: "En la configuración de DHCP Snooping en un switch, ¿qué puertos deben configurarse explícitamente con el comando 'ip dhcp snooping trust'?",
+        options: [
+          "Todos los puertos conectados a PCs de usuarios",
+          "Los puertos uplink conectados hacia el servidor DHCP legítimo o hacia otros switches de distribución",
+          "Los puertos sin usar en estado shutdown",
+          "Únicamente la interfaz VLAN 1"
+        ],
+        answer: [1],
+        hint: "Por defecto todos los puertos pasan a Untrusted al activar DHCP Snooping.",
+        explanation: "Solo los puertos que conducen al servidor DHCP autorizado deben ser 'trusted'; los puertos untrusted descartan mensajes DHCP Offer/Ack."
+      },
+      {
+        id: "SRWE-10", module: "SRWE", domain: "IP Services", multi: false,
+        question: "Un administrador configura HSRP versión 2 en dos routers de distribución para la VLAN 10. ¿Cuál es la dirección MAC virtual estándar que utilizará el grupo HSRP número 10?",
+        options: [
+          "0000.0c07.ac0a",
+          "0000.0c9f.f00a",
+          "0000.5e00.010a",
+          "0050.56c0.000a"
+        ],
+        answer: [1],
+        hint: "HSRPv1 usa 0000.0c07.acXX; HSRPv2 usa 0000.0c9f.fXXX. En hexadecimal, 10 es '0a'.",
+        explanation: "HSRP versión 2 utiliza el prefijo MAC 0000.0c9f.fXXX donde XXX es el número de grupo en hexadecimal (10 = 00a -> 0000.0c9f.f00a)."
+      },
+      {
+        id: "SRWE-11", module: "SRWE", domain: "Security Fundamentals", multi: false,
+        question: "¿Qué modo de violación de Port Security descarta las tramas de direcciones MAC no autorizadas, incrementa el contador de violaciones y envía una notificación Syslog/SNMP sin desactivar el puerto?",
+        options: [
+          "Shutdown",
+          "Protect",
+          "Restrict",
+          "Err-disable"
+        ],
+        answer: [2],
+        hint: "Protect descarta en silencio; Shutdown apaga el puerto.",
+        explanation: "El modo 'restrict' bloquea el tráfico no autorizado, registra un mensaje Syslog/trap SNMP e incrementa el contador SecurityViolation."
+      },
+      {
+        id: "SRWE-12", module: "SRWE", domain: "Security Fundamentals", multi: false,
+        question: "¿Qué funcionalidad de seguridad de Capa 2 utiliza la base de datos de enlaces de DHCP Snooping (Binding Table) para validar paquetes ARP y mitigar ataques Man-in-the-Middle?",
+        options: [
+          "Dynamic ARP Inspection (DAI)",
+          "IP Source Guard",
+          "Storm Control",
+          "802.1X Port-Based Authentication"
+        ],
+        answer: [0],
+        hint: "Verifica que la relación IP-MAC en cada ARP coincida con la tabla DHCP.",
+        explanation: "Dynamic ARP Inspection (DAI) intercepta peticiones y respuestas ARP en puertos untrusted y las contrasta con la tabla de DHCP Snooping."
+      },
+      {
+        id: "SRWE-13", module: "SRWE", domain: "Network Access", multi: false,
+        question: "En una red Wi-Fi empresarial operando en la banda de 2.4 GHz (802.11b/g/n), ¿qué tres canales de 20 MHz no se solapan entre sí?",
+        options: [
+          "Canales 1, 5 y 9",
+          "Canales 1, 6 y 11",
+          "Canales 2, 7 y 12",
+          "Canales 3, 6 y 9"
+        ],
+        answer: [1],
+        hint: "Cada canal tiene un ancho de 22 MHz y separación de 5 MHz entre centros.",
+        explanation: "Los canales 1, 6 y 11 son los únicos tres canales en 2.4 GHz con separación suficiente para evitar interferencia cocanal/adyacente."
+      },
+      {
+        id: "SRWE-14", module: "SRWE", domain: "Network Access", multi: false,
+        question: "¿Qué protocolo y puertos UDP utiliza un Access Point ligero (Lightweight AP) para construir su túnel de control y datos hacia un Wireless LAN Controller (WLC)?",
+        options: [
+          "LWAPP sobre puertos UDP 12222 y 12223",
+          "CAPWAP sobre puertos UDP 5246 (control) y 5247 (datos)",
+          "GRE sobre protocolo IP 47",
+          "RADIUS sobre puertos UDP 1812 y 1813"
+        ],
+        answer: [1],
+        hint: "Es el estándar IETF RFC 5415 que reemplazó a LWAPP.",
+        explanation: "CAPWAP utiliza el puerto UDP 5246 para el plano de control (cifrado con DTLS) y el puerto UDP 5247 para el plano de datos."
+      },
+      {
+        id: "SRWE-15", module: "SRWE", domain: "Network Access", multi: false,
+        question: "Una sucursal remota tiene Access Points gestionados por un WLC central en la sede principal a través de una WAN. ¿Qué modo de AP permite conmutar localmente el tráfico de los clientes Wi-Fi si se cae el enlace WAN con el WLC?",
+        options: [
+          "Local Mode",
+          "Monitor Mode",
+          "FlexConnect Mode",
+          "Sniffer Mode"
+        ],
+        answer: [2],
+        hint: "Antes conocido como H-REAP (Hybrid Remote Edge Access Point).",
+        explanation: "FlexConnect permite la conmutación local de tráfico (Local Switching) y supervivencia de autenticación cuando se pierde la conexión CAPWAP con el WLC."
+      },
+      {
+        id: "SRWE-16", module: "SRWE", domain: "Security Fundamentals", multi: false,
+        question: "¿Qué mecanismo criptográfico reemplaza al vulnerable intercambio de 4 vías (4-way handshake) de WPA2 en el estándar WPA3-Personal para proteger contra ataques de diccionario offline?",
+        options: [
+          "TKIP con RC4",
+          "SAE (Simultaneous Authentication of Equals)",
+          "WEP con IV de 24 bits",
+          "EAP-TLS con certificados"
+        ],
+        answer: [1],
+        hint: "Basado en el intercambio de claves Dragonfly.",
+        explanation: "WPA3-Personal utiliza SAE (Simultaneous Authentication of Equals), proporcionando confidencialidad directa (Forward Secrecy) y resistencia frente a fuerza bruta offline."
+      },
+      {
+        id: "SRWE-17", module: "SRWE", domain: "IP Connectivity", multi: false,
+        question: "Un administrador desea configurar una ruta estática flotante (Floating Static Route) como respaldo de una ruta aprendida por OSPF (AD = 110). ¿Qué comando es correcto?",
+        options: [
+          "ip route 0.0.0.0 0.0.0.0 203.0.113.2 90",
+          "ip route 0.0.0.0 0.0.0.0 203.0.113.2 130",
+          "ip route 0.0.0.0 0.0.0.0 203.0.113.2 1",
+          "ip route 0.0.0.0 0.0.0.0 203.0.113.2 110"
+        ],
+        answer: [1],
+        hint: "La Distancia Administrativa (AD) de la ruta de respaldo debe ser mayor que la ruta principal.",
+        explanation: "Al asignar una AD de 130 (> 110 de OSPF), la ruta estática permanece inactiva en la RIB hasta que desaparezca la ruta OSPF."
+      },
+      {
+        id: "SRWE-18", module: "SRWE", domain: "Network Access", multi: false,
+        question: "En Rapid PVST+ (802.1w), ¿qué rol de puerto proporciona una ruta alternativa inmediata hacia el Root Bridge en caso de que falle el Root Port actual?",
+        options: [
+          "Designated Port",
+          "Backup Port",
+          "Alternate Port",
+          "Disabled Port"
+        ],
+        answer: [2],
+        hint: "Recibe BPDUs superiores desde otro switch vecino, pero permanece en estado Discarding.",
+        explanation: "El Alternate Port actúa como respaldo inmediato del Root Port, permitiendo convergencia en menos de un segundo sin esperar temporizadores."
+      },
+      {
+        id: "SRWE-19", module: "SRWE", domain: "IP Connectivity", multi: false,
+        question: "Observe la tabla de enrutamiento de R1. Si llega un paquete con IP destino 172.16.10.35, ¿por qué interfaz lo reenviará R1?",
+        exhibit: "R1# show ip route\nS    172.16.0.0/16 [1/0] via 10.1.1.2\nO    172.16.10.0/24 [110/20] via 10.2.2.2\nD    172.16.10.32/27 [90/28160] via 10.3.3.2\nS*   0.0.0.0/0 [1/0] via 10.4.4.2",
+        options: [
+          "Hacia 10.1.1.2 (porque la ruta estática tiene AD 1)",
+          "Hacia 10.3.3.2 (por coincidencia de prefijo más largo /27)",
+          "Hacia 10.2.2.2 (OSPF)",
+          "Hacia 10.4.4.2 (ruta por defecto)"
+        ],
+        answer: [1],
+        hint: "La Distancia Administrativa solo compara rutas con exactamente el mismo prefijo y máscara.",
+        explanation: "Los routers siempre aplican Longest Prefix Match primero: /27 es más específico que /24, /16 y /0."
+      },
+      {
+        id: "SRWE-20", module: "SRWE", domain: "Network Access", multi: false,
+        question: "¿Qué comando en un switch de Capa 3 habilita el enrutamiento IPv4 entre sus interfaces virtuales SVI (interface vlan X)?",
+        options: [
+          "ip routing",
+          "ipv6 unicast-routing",
+          "switchport mode trunk",
+          "router rip"
+        ],
+        answer: [0],
+        hint: "En switches multicapa Catalyst este comando viene deshabilitado por defecto.",
+        explanation: "El comando global 'ip routing' activa el plano de control de Capa 3 para enrutar paquetes entre SVIs y puertos enrutados."
+      },
+      {
+        id: "SRWE-21", module: "SRWE", domain: "IP Services", multi: false,
+        question: "En HSRP, ¿qué comando permite que un router con mayor prioridad recupere automáticamente el rol de Active cuando vuelve a estar operativo tras una caída?",
+        options: [
+          "standby 10 priority 150",
+          "standby 10 preempt",
+          "standby 10 track Gi0/1",
+          "standby version 2"
+        ],
+        answer: [1],
+        hint: "Sin este comando, el router Standby que asumió el control se mantiene como Active.",
+        explanation: "El comando 'standby <grupo> preempt' fuerza la elección para que el router con mayor prioridad retome el rol Active."
+      },
+      {
+        id: "SRWE-22", module: "SRWE", domain: "Network Access", multi: false,
+        question: "¿Qué tecnología permite agrupar dos switches físicos Catalyst en un único plano de control lógico para eliminar bucles STP y crear EtherChannels multi-chasis?",
+        options: [
+          "StackWise / Virtual Switching System (VSS)",
+          "VTP Transparent",
+          "CDP",
+          "PortFast"
+        ],
+        answer: [0],
+        hint: "Aparecen ante la red como un único bridge con una sola dirección IP de gestión.",
+        explanation: "StackWise apila físicamente múltiples switches en una sola entidad lógica, simplificando la gestión y eliminando enlaces bloqueados por STP."
+      },
+      {
+        id: "SRWE-23", module: "SRWE", domain: "Security Fundamentals", multi: false,
+        question: "Un puerto de switch entró en estado 'err-disabled' por una violación de Port Security. Tras corregir el problema físico, ¿qué secuencia de comandos reactiva el puerto?",
+        options: [
+          "reload",
+          "shutdown seguido de no shutdown en la interfaz",
+          "clear mac address-table dynamic",
+          "no switchport port-security"
+        ],
+        answer: [1],
+        hint: "El puerto necesita un reinicio administrativo.",
+        explanation: "Ejecutar 'shutdown' y luego 'no shutdown' saca la interfaz del estado err-disabled."
+      },
+      {
+        id: "SRWE-24", module: "SRWE", domain: "Network Access", multi: false,
+        question: "¿Cuál es la diferencia fundamental entre un Access Point Autónomo y un Access Point Ligero (Lightweight)?",
+        options: [
+          "El AP autónomo solo soporta 2.4 GHz",
+          "El AP ligero delega las funciones de control, roaming y políticas a un WLC mediante CAPWAP",
+          "El AP ligero no requiere alimentación PoE",
+          "El AP autónomo no soporta cifrado WPA2"
+        ],
+        answer: [1],
+        hint: "Arquitectura Split-MAC.",
+        explanation: "En la arquitectura Split-MAC, el Lightweight AP gestiona funciones en tiempo real (beacons/acks) mientras el WLC centraliza configuración y seguridad."
+      },
+      {
+        id: "SRWE-25", module: "SRWE", domain: "IP Connectivity", multi: false,
+        question: "¿Cuál es la Distancia Administrativa (AD) predeterminada de una ruta estática configurada apuntando a una dirección IP de siguiente salto?",
+        options: [
+          "0",
+          "1",
+          "90",
+          "110"
+        ],
+        answer: [1],
+        hint: "0 corresponde a redes directamente conectadas.",
+        explanation: "Las rutas estáticas tienen una Distancia Administrativa predeterminada de 1."
+      },
+      {
+        id: "SRWE-26", module: "SRWE", domain: "Network Access", multi: false,
+        question: "En STP, ¿cuál es el costo de enlace estándar actualizado para una interfaz GigabitEthernet (1 Gbps) según IEEE?",
+        options: [
+          "19",
+          "4",
+          "2",
+          "100"
+        ],
+        answer: [1],
+        hint: "10 Mbps = 100, 100 Mbps = 19, 10 Gbps = 2.",
+        explanation: "El costo STP estándar para 1 Gbps (GigabitEthernet) es 4."
+      },
+      {
+        id: "SRWE-27", module: "SRWE", domain: "Security Fundamentals", multi: false,
+        question: "¿Qué configuración en un puerto de acceso asegura que aprenda dinámicamente hasta 2 direcciones MAC y las guarde automáticamente en la configuración activa?",
+        options: [
+          "switchport port-security mac-address sticky y switchport port-security maximum 2",
+          "switchport port-security violation protect",
+          "ip dhcp snooping limit rate 2",
+          "spanning-tree portfast"
+        ],
+        answer: [0],
+        hint: "Las direcciones aprendidas aparecen en running-config como 'switchport port-security mac-address sticky ...'.",
+        explanation: "La palabra clave 'sticky' convierte las MAC aprendidas dinámicamente en entradas seguras persistentes dentro de la configuración."
+      },
+      {
+        id: "SRWE-28", module: "SRWE", domain: "Network Access", multi: false,
+        question: "¿Qué protocolo propietario de Cisco permite descubrir información de dispositivos vecinos directamente conectados (modelo, IP, interfaz, versión IOS) operando en Capa 2?",
+        options: [
+          "CDP (Cisco Discovery Protocol)",
+          "ICMP",
+          "SNMP",
+          "BGP"
+        ],
+        answer: [0],
+        hint: "Su equivalente estándar IEEE es LLDP.",
+        explanation: "CDP es un protocolo de Capa 2 habilitado por defecto en equipos Cisco para descubrir vecinos directamente conectados."
+      },
+      {
+        id: "SRWE-29", module: "SRWE", domain: "IP Connectivity", multi: false,
+        question: "Para configurar una ruta estática predeterminada IPv6 (Default Route) hacia el router vecino 2001:DB8:ACAD:1::1, ¿qué comando se emplea?",
+        options: [
+          "ipv6 route 0.0.0.0/0 2001:DB8:ACAD:1::1",
+          "ipv6 route ::/0 2001:DB8:ACAD:1::1",
+          "ip route ::/0 2001:DB8:ACAD:1::1",
+          "ipv6 default-gateway 2001:DB8:ACAD:1::1"
+        ],
+        answer: [1],
+        hint: "En IPv6 todos los ceros se representan como ::/0.",
+        explanation: "El comando 'ipv6 route ::/0 <siguiente-salto>' define la ruta predeterminada IPv6."
+      },
+      {
+        id: "SRWE-30", module: "SRWE", domain: "Network Access", multi: false,
+        question: "¿Qué estándar PoE (Power over Ethernet) es capaz de suministrar hasta 30 W por puerto (25.5 W en el dispositivo alimentado) para cámaras PTZ y APs Wi-Fi 6?",
+        options: [
+          "IEEE 802.3af (PoE)",
+          "IEEE 802.3at (PoE+)",
+          "IEEE 802.3ad",
+          "IEEE 802.1X"
+        ],
+        answer: [1],
+        hint: "802.3af entrega hasta 15.4 W.",
+        explanation: "IEEE 802.3at (PoE+) proporciona hasta 30 W desde el PSE (switch) frente a los 15.4 W de 802.3af."
+      },
+
+      // --- CCNA 3: ENTERPRISE NETWORKING, SECURITY, AND AUTOMATION (ENSA) - 30 PREGUNTAS ---
+      {
+        id: "ENSA-01", module: "ENSA", domain: "IP Connectivity", multi: false,
+        question: "En OSPFv2 sobre una red multiacceso Ethernet (Broadcast), ¿qué criterios sigue el proceso de elección de DR (Designated Router) y BDR?",
+        options: [
+          "El Router ID más bajo gana la elección",
+          "La prioridad de interfaz OSPF más alta (por defecto 1); en caso de empate, el Router ID más alto",
+          "La interfaz con menor ancho de banda",
+          "El router con la dirección IP de loopback más baja"
+        ],
+        answer: [1],
+        hint: "Prioridad 0 excluye al router de ser DR o BDR.",
+        explanation: "OSPF elige como DR al router con mayor prioridad de interfaz (0-255) y desempata mediante el Router ID más alto."
+      },
+      {
+        id: "ENSA-02", module: "ENSA", domain: "IP Connectivity", multi: false,
+        question: "¿Cuál es el orden de precedencia con el que un router Cisco determina su Router ID en OSPFv2?",
+        options: [
+          "1. IP física más alta -> 2. Loopback más alta -> 3. Comando router-id",
+          "1. Comando explícito 'router-id' -> 2. IP activa más alta de interfaz Loopback -> 3. IP activa más alta de interfaz física",
+          "1. Loopback más baja -> 2. Dirección MAC más baja",
+          "1. IP de la interfaz con menor costo OSPF"
+        ],
+        answer: [1],
+        hint: "La configuración manual siempre tiene prioridad máxima.",
+        explanation: "OSPF evalúa primero el comando 'router-id', luego la IP más alta en interfaces Loopback activas y finalmente la IP más alta en interfaces físicas activas."
+      },
+      {
+        id: "ENSA-03", module: "ENSA", domain: "IP Connectivity", multi: false,
+        question: "Dos routers OSPF conectados en un enlace Ethernet no logran formar adyacencia (se quedan en estado INIT/DOWN). ¿Cuál de los siguientes parámetros debe coincidir obligatoriamente entre ambos vecinos?",
+        options: [
+          "El Router ID",
+          "Los temporizadores Hello y Dead, el ID de Área y la máscara de subred",
+          "El ancho de banda de referencia (auto-cost reference-bandwidth)",
+          "La prioridad de interfaz OSPF"
+        ],
+        answer: [1],
+        hint: "Los paquetes Hello transportan estos parámetros críticos.",
+        explanation: "Para establecer vecindad OSPF deben coincidir: Hello/Dead intervals, Area ID, autenticación, máscara de subred y banderas stub."
+      },
+      {
+        id: "ENSA-04", module: "ENSA", domain: "IP Connectivity", multi: false,
+        question: "Por defecto, OSPFv2 asigna un costo de 1 tanto a interfaces FastEthernet (100 Mbps) como a GigabitEthernet (1 Gbps) y 10GigE. ¿Qué comando soluciona esta imprecisión en redes modernas?",
+        options: [
+          "ip ospf cost 100",
+          "auto-cost reference-bandwidth 10000",
+          "bandwidth 10000000",
+          "default-information originate"
+        ],
+        answer: [1],
+        hint: "El valor se expresa en Mbps (10000 Mbps = 10 Gbps).",
+        explanation: "Cambiar el ancho de banda de referencia a 10000 Mbps permite que OSPF diferencie costos entre enlaces de 100 Mbps, 1 Gbps y 10 Gbps."
+      },
+      {
+        id: "ENSA-05", module: "ENSA", domain: "IP Connectivity", multi: false,
+        question: "¿Qué efecto produce configurar 'passive-interface GigabitEthernet0/1' dentro del proceso 'router ospf 1'?",
+        options: [
+          "La red de Gi0/1 deja de anunciarse a otros routers OSPF",
+          "La red de Gi0/1 se sigue anunciando en OSPF, pero el router deja de enviar y procesar paquetes Hello en esa interfaz LAN",
+          "La interfaz Gi0/1 se apaga administrativamente",
+          "Convierte la interfaz en punto a punto"
+        ],
+        answer: [1],
+        hint: "Mejora la seguridad y ahorra ancho de banda en redes de usuarios finales.",
+        explanation: "Una interfaz pasiva en OSPF anuncia su prefijo en los LSAs pero suprime el envío/recepción de mensajes Hello para evitar adyacencias no deseadas."
+      },
+      {
+        id: "ENSA-06", module: "ENSA", domain: "IP Connectivity", multi: false,
+        question: "Un router de borde ASBR tiene configurada una ruta estática por defecto hacia el ISP. ¿Qué comando dentro de OSPF propaga esa ruta predeterminada a todos los demás routers del dominio OSPF?",
+        options: [
+          "redistribute connected",
+          "default-information originate",
+          "network 0.0.0.0 255.255.255.255 area 0",
+          "ip default-network"
+        ],
+        answer: [1],
+        hint: "Genera una ruta externa tipo E2 (O*E2 0.0.0.0/0).",
+        explanation: "El comando 'default-information originate' inyecta la ruta por defecto en el dominio OSPF si existe en la tabla de enrutamiento local."
+      },
+      {
+        id: "ENSA-07", module: "ENSA", domain: "Security Fundamentals", multi: false,
+        question: "¿Qué tipo de ataque de Capa 2 consiste en enviar tramas Ethernet con dos etiquetas 802.1Q anidadas para alcanzar una VLAN distinta a la permitida en el puerto de acceso?",
+        options: [
+          "MAC Flooding",
+          "VLAN Hopping (Double Tagging)",
+          "DHCP Starvation",
+          "ARP Poisoning"
+        ],
+        answer: [1],
+        hint: "Se mitiga cambiando la VLAN nativa a una VLAN sin usar y deshabilitando DTP.",
+        explanation: "El ataque Double Tagging aprovecha que el primer switch elimina la etiqueta externa si coincide con la VLAN nativa, reenviando la trama con la etiqueta interna."
+      },
+      {
+        id: "ENSA-08", module: "ENSA", domain: "Security Fundamentals", multi: false,
+        question: "Una empresa necesita conectar dos sedes por Internet soportando tráfico multicast de protocolos de enrutamiento dinámico (OSPF) con cifrado fuerte. ¿Qué combinación tecnológica es la adecuada?",
+        options: [
+          "GRE solo (sin cifrado)",
+          "GRE sobre IPsec (GRE over IPsec)",
+          "Telnet sobre MPLS",
+          "PPPoE"
+        ],
+        answer: [1],
+        hint: "IPsec nativo no soporta tráfico multicast; GRE encapsula multicast y IPsec lo cifra.",
+        explanation: "GRE encapsula paquetes multicast/broadcast de OSPF dentro de unicast IP, y IPsec cifra todo el túnel GRE de forma segura."
+      },
+      {
+        id: "ENSA-09", module: "ENSA", domain: "Security Fundamentals", multi: false,
+        question: "En una arquitectura AAA empresarial, ¿qué diferencia clave existe entre los protocolos TACACS+ y RADIUS?",
+        options: [
+          "RADIUS cifra todo el paquete completo; TACACS+ solo cifra la contraseña",
+          "TACACS+ utiliza TCP puerto 49 y cifra todo el cuerpo del paquete separando Authentication, Authorization y Accounting; RADIUS usa UDP y solo cifra la contraseña",
+          "TACACS+ es un estándar abierto IETF y RADIUS es propietario de Cisco",
+          "RADIUS solo funciona en redes Wi-Fi y no soporta VPN"
+        ],
+        answer: [1],
+        hint: "TACACS+ se prefiere para administración de dispositivos (RBAC de comandos) y RADIUS para acceso a red (802.1X).",
+        explanation: "TACACS+ usa TCP 49, cifra todo el payload y separa las tres A; RADIUS usa UDP 1812/1813 y combina autenticación y autorización."
+      },
+      {
+        id: "ENSA-10", module: "ENSA", domain: "Security Fundamentals", multi: false,
+        question: "¿Qué máscara Wildcard corresponde exactamente a la subred 192.168.16.0/21?",
+        options: [
+          "0.0.7.255",
+          "0.0.15.255",
+          "0.0.3.255",
+          "0.0.248.0"
+        ],
+        answer: [0],
+        hint: "La máscara /21 es 255.255.248.0. Resta cada octeto de 255.255.255.255.",
+        explanation: "255 - 248 = 7 en el tercer octeto, por lo que la wildcard es 0.0.7.255."
+      },
+      {
+        id: "ENSA-11", module: "ENSA", domain: "Security Fundamentals", multi: false,
+        question: "¿Dónde recomienda Cisco aplicar una ACL Extendida y dónde una ACL Estándar para optimizar el rendimiento de la red?",
+        options: [
+          "Extendida cerca del destino; Estándar cerca del origen",
+          "Extendida lo más cerca posible del origen del tráfico; Estándar lo más cerca posible del destino",
+          "Ambas siempre en la interfaz WAN de salida",
+          "Ambas en dirección inbound en el core"
+        ],
+        answer: [1],
+        hint: "Las ACL estándar solo filtran por IP de origen.",
+        explanation: "Las ACL extendidas filtran origen, destino y puertos, evitando tráfico innecesario si se colocan cerca del origen; las estándar solo filtran IP origen, por lo que van cerca del destino."
+      },
+      {
+        id: "ENSA-12", module: "ENSA", domain: "IP Services", multi: false,
+        question: "Observe la configuración de NAT. ¿Qué tipo de traducción se está implementando?",
+        exhibit: "R1(config)# access-list 1 permit 192.168.10.0 0.0.0.255\nR1(config)# ip nat inside source list 1 interface GigabitEthernet0/1 overload",
+        options: [
+          "NAT Estático 1 a 1",
+          "NAT Dinámico sin sobrecarga",
+          "PAT (Port Address Translation / NAT Overload) usando la IP de Gi0/1",
+          "NAT64"
+        ],
+        answer: [2],
+        hint: "Fíjate en la palabra clave 'overload' al final del comando.",
+        explanation: "La palabra clave 'overload' habilita PAT, permitiendo que múltiples hosts privados compartan una única dirección IPv4 pública diferenciándose por puertos TCP/UDP."
+      },
+      {
+        id: "ENSA-13", module: "ENSA", domain: "IP Services", multi: false,
+        question: "¿Qué mecanismo de QoS utiliza el campo DSCP (Differentiated Services Code Point) de 6 bits dentro del encabezado IPv4/IPv6 para clasificar tráfico como voz (EF)?",
+        options: [
+          "IntServ con RSVP",
+          "DiffServ (Differentiated Services)",
+          "Best Effort",
+          "802.1p CoS de Capa 2"
+        ],
+        answer: [1],
+        hint: "Expedited Forwarding (EF = DSCP 46) marca paquetes de voz en Capa 3.",
+        explanation: "DiffServ marca paquetes en Capa 3 usando los 6 bits DSCP (como EF para VoIP) para aplicar colas de prioridad sin reservar estado por flujo."
+      },
+      {
+        id: "ENSA-14", module: "ENSA", domain: "IP Services", multi: false,
+        question: "En una red sincronizada mediante NTP, un servidor recibe la hora directamente de un reloj atómico GPS (Stratum 0). ¿Qué nivel de Stratum tendrá ese servidor NTP y qué Stratum tendrá un router sincronizado con él?",
+        options: [
+          "Servidor: Stratum 0 | Router: Stratum 1",
+          "Servidor: Stratum 1 | Router: Stratum 2",
+          "Servidor: Stratum 15 | Router: Stratum 16",
+          "Ambos serán Stratum 1"
+        ],
+        answer: [1],
+        hint: "Cada salto NTP incrementa el valor Stratum en 1 (hasta un máximo válido de 15).",
+        explanation: "El reloj de referencia es Stratum 0, el servidor conectado directamente es Stratum 1 y los clientes sincronizados con él pasan a ser Stratum 2."
+      },
+      {
+        id: "ENSA-15", module: "ENSA", domain: "IP Services", multi: false,
+        question: "¿Qué nivel de severidad de Syslog (del 0 al 7) corresponde al nivel 'Notifications' (nivel predeterminado enviado a consola/buffer en muchos equipos) y cuál es el nivel más crítico?",
+        options: [
+          "Notifications = 5 | Emergencies = 0",
+          "Notifications = 0 | Debugging = 7",
+          "Notifications = 3 | Alerts = 1",
+          "Notifications = 6 | Critical = 2"
+        ],
+        answer: [0],
+        hint: "0=Emergencies, 1=Alerts, 2=Critical, 3=Errors, 4=Warnings, 5=Notifications, 6=Informational, 7=Debugging.",
+        explanation: "El nivel 0 es Emergencies (sistema inutilizable) y el nivel 5 corresponde a Notifications."
+      },
+      {
+        id: "ENSA-16", module: "ENSA", domain: "IP Services", multi: false,
+        question: "¿Qué nivel de seguridad de SNMPv3 proporciona tanto autenticación mediante hash (SHA) como cifrado del contenido de los paquetes (AES)?",
+        options: [
+          "noAuthNoPriv",
+          "authNoPriv",
+          "authPriv",
+          "community-string read-write"
+        ],
+        answer: [2],
+        hint: "Priv proviene de Privacy (cifrado).",
+        explanation: "SNMPv3 en modo 'authPriv' garantiza integridad/autenticación de origen (auth) y confidencialidad mediante cifrado AES (priv)."
+      },
+      {
+        id: "ENSA-17", module: "ENSA", domain: "Network Fundamentals", multi: false,
+        question: "En una topología de Centro de Datos moderna Spine-Leaf, ¿cómo se interconectan los switches Leaf y Spine?",
+        options: [
+          "Los switches Leaf se conectan entre sí en anillo y solo uno sube al Spine",
+          "Cada switch Leaf se conecta en malla completa (full-mesh) a cada switch Spine, sin conexiones directas entre Leaves ni entre Spines",
+          "Los servidores se conectan directamente a los switches Spine",
+          "Utilizan Spanning Tree bloqueando la mitad de los enlaces"
+        ],
+        answer: [1],
+        hint: "Garantiza latencia predecible de exactamente dos saltos entre cualquier par de servidores (tráfico East-West).",
+        explanation: "En arquitecturas Spine-Leaf cada Leaf conecta a todos los Spines mediante enlaces de Capa 3 ECMP, eliminando bucles STP."
+      },
+      {
+        id: "ENSA-18", module: "ENSA", domain: "Automation and Programmability", multi: false,
+        question: "¿Cuál es la principal diferencia entre un Hipervisor de Tipo 1 (Bare-Metal) como VMware ESXi y uno de Tipo 2 como VirtualBox?",
+        options: [
+          "El Tipo 1 se ejecuta directamente sobre el hardware físico del servidor; el Tipo 2 se instala como aplicación sobre un sistema operativo anfitrión",
+          "El Tipo 2 soporta múltiples máquinas virtuales y el Tipo 1 solo una",
+          "El Tipo 1 no soporta redes virtuales (vSwitch)",
+          "El Tipo 2 ofrece mayor rendimiento en producción empresarial"
+        ],
+        answer: [0],
+        hint: "ESXi, KVM y Hyper-V Server son de Tipo 1.",
+        explanation: "Los hipervisores Tipo 1 acceden directamente al hardware físico sin depender de un sistema operativo huésped intermedio."
+      },
+      {
+        id: "ENSA-19", module: "ENSA", domain: "Automation and Programmability", multi: false,
+        question: "En una arquitectura SDN (Software-Defined Networking) como Cisco DNA Center, ¿qué plano se centraliza en el controlador y qué plano permanece distribuido en los switches/routers?",
+        options: [
+          "Plano de Datos en el controlador; Plano de Control en los switches",
+          "Plano de Control centralizado en el controlador SDN; Plano de Datos (reenvío hardware ASIC) en los dispositivos de red",
+          "Ambos planos se ejecutan en la nube pública",
+          "Plano de Gestión eliminado por completo"
+        ],
+        answer: [1],
+        hint: "La separación del plano de control y plano de datos es la base de SDN.",
+        explanation: "SDN desacopla el Plano de Control (inteligencia y decisiones de ruta en el controlador) del Plano de Datos (reenvío rápido en los equipos)."
+      },
+      {
+        id: "ENSA-20", module: "ENSA", domain: "Automation and Programmability", multi: false,
+        question: "¿Qué tipo de API utiliza Cisco DNA Center hacia las aplicaciones externas (como scripts Python o sistemas de tickets) y qué protocolo utiliza hacia los dispositivos de red?",
+        options: [
+          "Northbound: API REST (HTTPS/JSON) | Southbound: NETCONF / RESTCONF / SSH",
+          "Northbound: SNMPv1 | Southbound: HTTP GET",
+          "Northbound: Telnet | Southbound: SOAP XML",
+          "Northbound: BGP | Southbound: ARP"
+        ],
+        answer: [0],
+        hint: "Northbound apunta hacia aplicaciones superiores; Southbound hacia la infraestructura.",
+        explanation: "Las APIs Northbound exponen interfaces RESTful con JSON a desarrolladores, mientras Southbound configura los equipos mediante NETCONF/RESTCONF/CLI."
+      },
+      {
+        id: "ENSA-21", module: "ENSA", domain: "Automation and Programmability", multi: false,
+        question: "¿Qué verbo HTTP en una API RESTful se utiliza típicamente para actualizar parcialmente un recurso existente o reemplazarlo?",
+        options: [
+          "GET",
+          "PUT / PATCH",
+          "DELETE",
+          "HEAD"
+        ],
+        answer: [1],
+        hint: "GET lee, POST crea, DELETE elimina.",
+        explanation: "PUT reemplaza un recurso existente y PATCH aplica modificaciones parciales sobre el recurso."
+      },
+      {
+        id: "ENSA-22", module: "ENSA", domain: "Automation and Programmability", multi: false,
+        question: "Observe el fragmento de datos estructurados. ¿A qué formato de serialización corresponde?",
+        exhibit: "---\ninterfaces:\n  - name: GigabitEthernet0/1\n    ip_address: 10.10.1.1\n    enabled: true",
+        options: [
+          "XML",
+          "JSON",
+          "YAML",
+          "CSV"
+        ],
+        answer: [2],
+        hint: "Inicia con '---' y utiliza indentación por espacios y guiones para listas.",
+        explanation: "YAML (YAML Ain't Markup Language) utiliza indentación limpia sin llaves ni etiquetas y es el formato estándar de playbooks Ansible."
+      },
+      {
+        id: "ENSA-23", module: "ENSA", domain: "Automation and Programmability", multi: false,
+        question: "¿Qué herramienta de gestión de configuración es 'Agentless' (no requiere instalar software agente en los routers/switches Cisco) y utiliza SSH/NETCONF junto con Playbooks YAML?",
+        options: [
+          "Puppet",
+          "Chef",
+          "Ansible",
+          "SaltStack con Minions"
+        ],
+        answer: [2],
+        hint: "Funciona bajo modelo Push desde un nodo de control Linux.",
+        explanation: "Ansible es sin agentes (agentless), conecta directamente por SSH o NETCONF a los equipos de red y ejecuta tareas definidas en YAML."
+      },
+      {
+        id: "ENSA-24", module: "ENSA", domain: "Security Fundamentals", multi: false,
+        question: "¿Qué comando se utiliza en Cisco IOS para aplicar una ACL nombrada llamada 'FILTRO_WEB' al tráfico que ingresa por la interfaz GigabitEthernet0/0?",
+        options: [
+          "access-class FILTRO_WEB in",
+          "ip access-group FILTRO_WEB in",
+          "ip access-list extended FILTRO_WEB",
+          "service-policy input FILTRO_WEB"
+        ],
+        answer: [1],
+        hint: "'access-class' se usa únicamente en líneas VTY.",
+        explanation: "En interfaces físicas o SVI se emplea 'ip access-group <nombre|número> <in|out>'."
+      },
+      {
+        id: "ENSA-25", module: "ENSA", domain: "IP Services", multi: false,
+        question: "En terminología NAT de Cisco, ¿cómo se denomina la dirección IPv4 privada asignada a un host dentro de la red corporativa antes de ser traducida?",
+        options: [
+          "Inside Local",
+          "Inside Global",
+          "Outside Local",
+          "Outside Global"
+        ],
+        answer: [0],
+        hint: "Inside = nuestro dispositivo; Local = visto desde nuestra red interna.",
+        explanation: "Inside Local es la dirección IP privada interna del host; Inside Global es su dirección pública tras aplicar NAT."
+      },
+      {
+        id: "ENSA-26", module: "ENSA", domain: "IP Connectivity", multi: false,
+        question: "¿Qué comando permite verificar el estado de las vecindades OSPF, el Router ID de cada vecino y su rol (DR, BDR o DROTHER)?",
+        options: [
+          "show ip protocols",
+          "show ip ospf neighbor",
+          "show ip ospf database",
+          "show ip route ospf"
+        ],
+        answer: [1],
+        hint: "Muestra el estado FULL/DR o FULL/BDR.",
+        explanation: "'show ip ospf neighbor' lista todos los vecinos OSPF descubiertos, su estado de adyacencia y su rol DR/BDR."
+      },
+      {
+        id: "ENSA-27", module: "ENSA", domain: "Security Fundamentals", multi: false,
+        question: "Al final de toda lista de control de acceso (ACL) en Cisco IOS existe una regla implícita invisible. ¿Cuál es su comportamiento?",
+        options: [
+          "Permitir todo el tráfico restante (permit ip any any)",
+          "Denegar todo el tráfico que no haya coincidido con ninguna línea anterior (deny any)",
+          "Registrar todos los paquetes en Syslog y permitirlos",
+          "Reenviar el tráfico al Default Gateway"
+        ],
+        answer: [1],
+        hint: "Por eso toda ACL debe contener al menos una sentencia 'permit'.",
+        explanation: "Toda ACL termina con un 'deny any' implícito; si ningún paquete coincide con reglas permit, será descartado."
+      },
+      {
+        id: "ENSA-28", module: "ENSA", domain: "IP Connectivity", multi: false,
+        question: "¿Qué protocolo WAN de Capa 2 en redes de proveedores utiliza etiquetas de 32 bits (Label Switching) para conmutar paquetes rápidamente sin inspeccionar la tabla IP en cada salto del core?",
+        options: [
+          "MPLS (Multiprotocol Label Switching)",
+          "PPPoE",
+          "HDLC",
+          "Frame Relay"
+        ],
+        answer: [0],
+        hint: "Opera entre Capa 2 y Capa 3 ('Capa 2.5').",
+        explanation: "MPLS inserta etiquetas entre el encabezado de Capa 2 y Capa 3 para conmutar tráfico de alta velocidad y soportar VPNs empresariales."
+      },
+      {
+        id: "ENSA-29", module: "ENSA", domain: "Security Fundamentals", multi: false,
+        question: "¿Qué protocolo de seguridad inalámbrica y cableada basado en estándares IEEE utiliza un servidor RADIUS (Authentication Server) y un Suplicante para autenticar usuarios individuales antes de abrir el puerto?",
+        options: [
+          "IEEE 802.1X",
+          "IEEE 802.11r",
+          "IEEE 802.3af",
+          "IEEE 802.1D"
+        ],
+        answer: [0],
+        hint: "Basado en EAP (Extensible Authentication Protocol).",
+        explanation: "IEEE 802.1X proporciona control de acceso basado en puertos mediante EAP y un servidor AAA/RADIUS."
+      },
+      {
+        id: "ENSA-30", module: "ENSA", domain: "Automation and Programmability", multi: false,
+        question: "En JSON, ¿qué caracteres delimitan un Objeto (pares clave-valor) y qué caracteres delimitan un Array (lista ordenada)?",
+        options: [
+          "Objeto: [ ] | Array: { }",
+          "Objeto: { } | Array: [ ]",
+          "Objeto: < > | Array: ( )",
+          "Objeto: ( ) | Array: { }"
+        ],
+        answer: [1],
+        hint: "Ejemplo: {\"vlans\": [10, 20, 30]}.",
+        explanation: "En JSON los objetos se encierran entre llaves { } y los arreglos o listas entre corchetes [ ]."
+      }
+    ];
+
+    // =========================================================================
+    // 6 LABORATORIOS INTERACTIVOS CLI (SIMLETS) CON TOPOLOGÍA SVG Y VALIDACIÓN
+    // =========================================================================
+    const CCNA_LABS = [
+      {
+        id: "LAB-01",
+        module: "LABS",
+        domain: "Network Access",
+        isLab: true,
+        title: "Simlet 1: Enlace Troncal 802.1Q y VLAN de Datos",
+        hostname: "SW-ACCESO",
+        scenario: "El switch SW-ACCESO debe conectar los equipos de Ingeniería en la VLAN 20 y enlazar hacia el router core mediante un enlace troncal seguro. Completa las siguientes tareas en la terminal CLI:\n1) Crea la VLAN 20 con nombre INGENIERIA.\n2) Configura la interfaz GigabitEthernet0/1 como enlace troncal (trunk) con VLAN nativa 99.\n3) Asigna la interfaz FastEthernet0/10 en modo acceso a la VLAN 20.",
+        topologySvg: `<svg viewBox="0 0 640 160" class="w-full h-auto max-h-40 mx-auto">
+          <rect x="40" y="55" width="130" height="50" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+          <text x="105" y="84" text-anchor="middle" fill="#e2e8f0" font-family="JetBrains Mono" font-size="12" font-weight="bold">PC-ING (VLAN 20)</text>
+          <line x1="170" y1="80" x2="265" y2="80" stroke="#1d9bf0" stroke-width="2.5"/>
+          <text x="218" y="70" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="10">Fa0/10</text>
+          <rect x="265" y="45" width="130" height="70" rx="12" fill="#0c192e" stroke="#1d9bf0" stroke-width="2.5"/>
+          <text x="330" y="84" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono" font-size="13" font-weight="bold">SW-ACCESO</text>
+          <line x1="395" y1="80" x2="490" y2="80" stroke="#10b981" stroke-width="3" stroke-dasharray="6,3"/>
+          <text x="442" y="68" text-anchor="middle" fill="#34d399" font-family="JetBrains Mono" font-size="10">Gi0/1 Trunk</text>
+          <text x="442" y="96" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">Native 99</text>
+          <rect x="490" y="55" width="115" height="50" rx="10" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
+          <text x="547" y="84" text-anchor="middle" fill="#cbd5e1" font-family="JetBrains Mono" font-size="12" font-weight="bold">R1-CORE</text>
+        </svg>`,
+        quickChips: [
+          "enable",
+          "configure terminal",
+          "vlan 20",
+          "name INGENIERIA",
+          "interface gi0/1",
+          "switchport mode trunk",
+          "switchport trunk native vlan 99",
+          "interface fa0/10",
+          "switchport mode access",
+          "switchport access vlan 20",
+          "show vlan brief",
+          "show interfaces trunk"
+        ],
+        guide: [
+          "enable -> configure terminal",
+          "vlan 20 -> name INGENIERIA -> exit",
+          "interface GigabitEthernet0/1 -> switchport mode trunk -> switchport trunk native vlan 99",
+          "interface FastEthernet0/10 -> switchport mode access -> switchport access vlan 20"
+        ],
+        hint: "Recuerda ingresar primero a 'configure terminal', crear la VLAN 20, luego configurar 'interface gi0/1' con 'switchport mode trunk' y 'switchport trunk native vlan 99', y finalmente 'interface fa0/10'.",
+        validate: (state) => {
+          const hasVlan = state.vlans[20] && state.vlans[20].toUpperCase() === "INGENIERIA";
+          const g1 = state.interfaces["GigabitEthernet0/1"] || {};
+          const f10 = state.interfaces["FastEthernet0/10"] || {};
+          const trunkOk = g1.mode === "trunk" && String(g1.nativeVlan) === "99";
+          const accessOk = f10.mode === "access" && String(f10.accessVlan) === "20";
+          return {
+            ok: Boolean(hasVlan && trunkOk && accessOk),
+            details: [
+              { label: "VLAN 20 creada con nombre INGENIERIA", pass: Boolean(hasVlan) },
+              { label: "Gi0/1 en modo trunk con VLAN nativa 99", pass: Boolean(trunkOk) },
+              { label: "Fa0/10 en modo access asignado a VLAN 20", pass: Boolean(accessOk) }
+            ]
+          };
+        }
+      },
+      {
+        id: "LAB-02",
+        module: "LABS",
+        domain: "Network Access",
+        isLab: true,
+        title: "Simlet 2: EtherChannel LACP y Port Security",
+        hostname: "SW-DIST1",
+        scenario: "Configura agregación de enlaces hacia SW-DIST2 y protege un puerto de acceso:\n1) Agrupa las interfaces GigabitEthernet0/1 y GigabitEthernet0/2 en el channel-group 1 usando LACP en modo active.\n2) En la interfaz FastEthernet0/5, habilita Port Security (switchport port-security) con un máximo de 2 direcciones MAC (switchport port-security maximum 2) y modo de violación restrict.",
+        topologySvg: `<svg viewBox="0 0 640 160" class="w-full h-auto max-h-40 mx-auto">
+          <rect x="45" y="55" width="120" height="50" rx="10" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
+          <text x="105" y="84" text-anchor="middle" fill="#fcd34d" font-family="JetBrains Mono" font-size="11" font-weight="bold">HOST-SEC (Fa0/5)</text>
+          <line x1="165" y1="80" x2="260" y2="80" stroke="#f59e0b" stroke-width="2"/>
+          <rect x="260" y="45" width="130" height="70" rx="12" fill="#0c192e" stroke="#1d9bf0" stroke-width="2.5"/>
+          <text x="325" y="84" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono" font-size="13" font-weight="bold">SW-DIST1</text>
+          <line x1="390" y1="68" x2="495" y2="68" stroke="#10b981" stroke-width="2.5"/>
+          <line x1="390" y1="92" x2="495" y2="92" stroke="#10b981" stroke-width="2.5"/>
+          <ellipse cx="442" cy="80" rx="10" ry="22" fill="none" stroke="#34d399" stroke-width="2"/>
+          <text x="442" y="45" text-anchor="middle" fill="#34d399" font-family="JetBrains Mono" font-size="10">Po1 LACP Active</text>
+          <rect x="495" y="55" width="110" height="50" rx="10" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
+          <text x="550" y="84" text-anchor="middle" fill="#cbd5e1" font-family="JetBrains Mono" font-size="12" font-weight="bold">SW-DIST2</text>
+        </svg>`,
+        quickChips: [
+          "enable",
+          "configure terminal",
+          "interface range gi0/1 - 2",
+          "channel-group 1 mode active",
+          "interface fa0/5",
+          "switchport mode access",
+          "switchport port-security",
+          "switchport port-security maximum 2",
+          "switchport port-security violation restrict",
+          "show etherchannel summary"
+        ],
+        guide: [
+          "enable -> configure terminal",
+          "interface range GigabitEthernet0/1 - 2 -> channel-group 1 mode active",
+          "interface FastEthernet0/5 -> switchport mode access -> switchport port-security",
+          "switchport port-security maximum 2 -> switchport port-security violation restrict"
+        ],
+        hint: "Usa 'interface range gi0/1 - 2' para aplicar 'channel-group 1 mode active' simultáneamente. Luego configura 'fa0/5' en modo acceso antes de activar port-security.",
+        validate: (state) => {
+          const g1 = state.interfaces["GigabitEthernet0/1"] || {};
+          const g2 = state.interfaces["GigabitEthernet0/2"] || {};
+          const f5 = state.interfaces["FastEthernet0/5"] || {};
+          const lacpOk = String(g1.channelGroup) === "1" && g1.channelMode === "active" && String(g2.channelGroup) === "1" && g2.channelMode === "active";
+          const secOk = f5.portSecurity === true && String(f5.portSecMax) === "2" && f5.portSecViolation === "restrict";
+          return {
+            ok: Boolean(lacpOk && secOk),
+            details: [
+              { label: "Gi0/1 y Gi0/2 en channel-group 1 mode active", pass: Boolean(lacpOk) },
+              { label: "Fa0/5 con port-security, maximum 2 y violation restrict", pass: Boolean(secOk) }
+            ]
+          };
+        }
+      },
+      {
+        id: "LAB-03",
+        module: "LABS",
+        domain: "IP Connectivity",
+        isLab: true,
+        title: "Simlet 3: Enrutamiento OSPFv2 de Área Única",
+        hostname: "R1-EDGE",
+        scenario: "Configura el proceso OSPFv2 en R1-EDGE:\n1) Inicia el proceso 'router ospf 1' y asigna el Router ID explícito '1.1.1.1'.\n2) Anuncia las redes 192.168.10.0/24 (wildcard 0.0.0.255) y 10.0.0.0/30 (wildcard 0.0.0.3) dentro del area 0.\n3) Configura 'passive-interface GigabitEthernet0/0' para evitar paquetes Hello en la LAN.",
+        topologySvg: `<svg viewBox="0 0 640 160" class="w-full h-auto max-h-40 mx-auto">
+          <rect x="40" y="55" width="145" height="50" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+          <text x="112" y="84" text-anchor="middle" fill="#e2e8f0" font-family="JetBrains Mono" font-size="11" font-weight="bold">LAN 192.168.10.0/24</text>
+          <line x1="185" y1="80" x2="275" y2="80" stroke="#1d9bf0" stroke-width="2.5"/>
+          <text x="230" y="68" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="10">Gi0/0 (Passive)</text>
+          <circle cx="330" cy="80" r="38" fill="#0c192e" stroke="#1d9bf0" stroke-width="2.5"/>
+          <text x="330" y="77" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono" font-size="12" font-weight="bold">R1-EDGE</text>
+          <text x="330" y="93" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">RID 1.1.1.1</text>
+          <line x1="368" y1="80" x2="495" y2="80" stroke="#10b981" stroke-width="2.5"/>
+          <text x="432" y="68" text-anchor="middle" fill="#34d399" font-family="JetBrains Mono" font-size="10">10.0.0.0/30</text>
+          <circle cx="530" cy="80" r="34" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
+          <text x="530" y="84" text-anchor="middle" fill="#cbd5e1" font-family="JetBrains Mono" font-size="12" font-weight="bold">R2-WAN</text>
+        </svg>`,
+        quickChips: [
+          "enable",
+          "configure terminal",
+          "router ospf 1",
+          "router-id 1.1.1.1",
+          "network 192.168.10.0 0.0.0.255 area 0",
+          "network 10.0.0.0 0.0.0.3 area 0",
+          "passive-interface gi0/0",
+          "show ip protocols",
+          "show ip ospf neighbor"
+        ],
+        guide: [
+          "enable -> configure terminal",
+          "router ospf 1",
+          "router-id 1.1.1.1",
+          "network 192.168.10.0 0.0.0.255 area 0",
+          "network 10.0.0.0 0.0.0.3 area 0",
+          "passive-interface GigabitEthernet0/0"
+        ],
+        hint: "Dentro de 'router ospf 1' configura 'router-id 1.1.1.1', ambos comandos 'network ... area 0' con sus máscaras wildcard y 'passive-interface gi0/0'.",
+        validate: (state) => {
+          const ospf = state.ospf || {};
+          const ridOk = ospf.routerId === "1.1.1.1";
+          const nets = ospf.networks || [];
+          const net1 = nets.some(n => n.net === "192.168.10.0" && n.wild === "0.0.0.255" && String(n.area) === "0");
+          const net2 = nets.some(n => n.net === "10.0.0.0" && n.wild === "0.0.0.3" && String(n.area) === "0");
+          const passOk = (ospf.passive || []).includes("GigabitEthernet0/0");
+          return {
+            ok: Boolean(ridOk && net1 && net2 && passOk),
+            details: [
+              { label: "Router ID 1.1.1.1 configurado en OSPF 1", pass: Boolean(ridOk) },
+              { label: "Red 192.168.10.0 0.0.0.255 anunciada en area 0", pass: Boolean(net1) },
+              { label: "Red 10.0.0.0 0.0.0.3 anunciada en area 0", pass: Boolean(net2) },
+              { label: "GigabitEthernet0/0 configurada como passive-interface", pass: Boolean(passOk) }
+            ]
+          };
+        }
+      },
+      {
+        id: "LAB-04",
+        module: "LABS",
+        domain: "Security Fundamentals",
+        isLab: true,
+        title: "Simlet 4: ACL Estándar y PAT (NAT Overload)",
+        hostname: "R1-NAT",
+        scenario: "Habilita salida a Internet para los usuarios internos mediante PAT:\n1) Crea la ACL estándar número 1 permitiendo la red 192.168.1.0 con wildcard 0.0.0.255.\n2) Configura PAT sobrecargando la interfaz externa: 'ip nat inside source list 1 interface GigabitEthernet0/1 overload'.\n3) Marca GigabitEthernet0/0 como 'ip nat inside' y GigabitEthernet0/1 como 'ip nat outside'.",
+        topologySvg: `<svg viewBox="0 0 640 160" class="w-full h-auto max-h-40 mx-auto">
+          <rect x="40" y="55" width="145" height="50" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+          <text x="112" y="84" text-anchor="middle" fill="#e2e8f0" font-family="JetBrains Mono" font-size="11" font-weight="bold">192.168.1.0/24</text>
+          <line x1="185" y1="80" x2="285" y2="80" stroke="#1d9bf0" stroke-width="2.5"/>
+          <text x="235" y="68" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono" font-size="10">Gi0/0 (Inside)</text>
+          <circle cx="330" cy="80" r="36" fill="#0c192e" stroke="#1d9bf0" stroke-width="2.5"/>
+          <text x="330" y="84" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono" font-size="12" font-weight="bold">R1-NAT</text>
+          <line x1="366" y1="80" x2="480" y2="80" stroke="#f59e0b" stroke-width="2.5"/>
+          <text x="425" y="68" text-anchor="middle" fill="#fcd34d" font-family="JetBrains Mono" font-size="10">Gi0/1 (Outside)</text>
+          <rect x="480" y="55" width="120" height="50" rx="22" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
+          <text x="540" y="84" text-anchor="middle" fill="#cbd5e1" font-family="JetBrains Mono" font-size="12" font-weight="bold">INTERNET</text>
+        </svg>`,
+        quickChips: [
+          "enable",
+          "configure terminal",
+          "access-list 1 permit 192.168.1.0 0.0.0.255",
+          "ip nat inside source list 1 interface gi0/1 overload",
+          "interface gi0/0",
+          "ip nat inside",
+          "interface gi0/1",
+          "ip nat outside",
+          "show ip nat translations"
+        ],
+        guide: [
+          "enable -> configure terminal",
+          "access-list 1 permit 192.168.1.0 0.0.0.255",
+          "ip nat inside source list 1 interface GigabitEthernet0/1 overload",
+          "interface GigabitEthernet0/0 -> ip nat inside",
+          "interface GigabitEthernet0/1 -> ip nat outside"
+        ],
+        hint: "No olvides definir tanto la regla global 'ip nat inside source list 1 interface gi0/1 overload' como 'ip nat inside' en Gi0/0 e 'ip nat outside' en Gi0/1.",
+        validate: (state) => {
+          const aclOk = (state.acls || []).some(a => a.includes("access-list 1 permit 192.168.1.0 0.0.0.255"));
+          const natRuleOk = Boolean(state.natOverload);
+          const g0 = state.interfaces["GigabitEthernet0/0"] || {};
+          const g1 = state.interfaces["GigabitEthernet0/1"] || {};
+          const intOk = g0.nat === "inside" && g1.nat === "outside";
+          return {
+            ok: Boolean(aclOk && natRuleOk && intOk),
+            details: [
+              { label: "ACL 1 permitiendo 192.168.1.0 0.0.0.255", pass: Boolean(aclOk) },
+              { label: "Regla PAT overload hacia GigabitEthernet0/1", pass: Boolean(natRuleOk) },
+              { label: "Gi0/0 como nat inside y Gi0/1 como nat outside", pass: Boolean(intOk) }
+            ]
+          };
+        }
+      },
+      {
+        id: "LAB-05",
+        module: "LABS",
+        domain: "IP Services",
+        isLab: true,
+        title: "Simlet 5: Redundancia de Gateway con HSRP",
+        hostname: "R1-ACTIVE",
+        scenario: "Configura R1-ACTIVE como router principal de respaldo de primer salto en la interfaz GigabitEthernet0/0:\n1) Ingresa a 'interface GigabitEthernet0/0'.\n2) Configura HSRPv2 mediante 'standby version 2'.\n3) Configura la IP virtual 'standby 10 ip 192.168.10.254'.\n4) Establece prioridad 150 ('standby 10 priority 150') y habilita apropiación ('standby 10 preempt').",
+        topologySvg: `<svg viewBox="0 0 640 160" class="w-full h-auto max-h-40 mx-auto">
+          <rect x="40" y="55" width="135" height="50" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+          <text x="107" y="84" text-anchor="middle" fill="#e2e8f0" font-family="JetBrains Mono" font-size="11" font-weight="bold">VIP .10.254</text>
+          <line x1="175" y1="80" x2="275" y2="48" stroke="#10b981" stroke-width="2.5"/>
+          <line x1="175" y1="80" x2="275" y2="115" stroke="#64748b" stroke-width="2" stroke-dasharray="4,4"/>
+          <rect x="275" y="25" width="150" height="44" rx="10" fill="#0c192e" stroke="#10b981" stroke-width="2.5"/>
+          <text x="350" y="51" text-anchor="middle" fill="#34d399" font-family="JetBrains Mono" font-size="11" font-weight="bold">R1-ACTIVE (Prio 150)</text>
+          <rect x="275" y="92" width="150" height="44" rx="10" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
+          <text x="350" y="118" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="11">R2-STANDBY (Prio 100)</text>
+        </svg>`,
+        quickChips: [
+          "enable",
+          "configure terminal",
+          "interface gi0/0",
+          "standby version 2",
+          "standby 10 ip 192.168.10.254",
+          "standby 10 priority 150",
+          "standby 10 preempt",
+          "show standby brief"
+        ],
+        guide: [
+          "enable -> configure terminal",
+          "interface GigabitEthernet0/0",
+          "standby version 2",
+          "standby 10 ip 192.168.10.254",
+          "standby 10 priority 150",
+          "standby 10 preempt"
+        ],
+        hint: "Todos los comandos 'standby' se aplican dentro del submodo de interfaz 'interface GigabitEthernet0/0'.",
+        validate: (state) => {
+          const g0 = state.interfaces["GigabitEthernet0/0"] || {};
+          const v2Ok = String(g0.hsrpVersion) === "2";
+          const vipOk = g0.hsrpIp === "192.168.10.254";
+          const prioOk = String(g0.hsrpPriority) === "150";
+          const preOk = Boolean(g0.hsrpPreempt);
+          return {
+            ok: Boolean(v2Ok && vipOk && prioOk && preOk),
+            details: [
+              { label: "HSRP versión 2 habilitada en Gi0/0", pass: Boolean(v2Ok) },
+              { label: "IP virtual 192.168.10.254 en grupo 10", pass: Boolean(vipOk) },
+              { label: "Prioridad 150 y preempt configurados", pass: Boolean(prioOk && preOk) }
+            ]
+          };
+        }
+      },
+      {
+        id: "LAB-06",
+        module: "LABS",
+        domain: "IP Connectivity",
+        isLab: true,
+        title: "Simlet 6: Enrutamiento IPv6 y OSPFv3",
+        hostname: "R1-IPV6",
+        scenario: "Habilita el enrutamiento IPv6 y OSPFv3 en R1-IPV6:\n1) Activa el reenvío global IPv6 mediante 'ipv6 unicast-routing'.\n2) Crea el proceso 'ipv6 router ospf 1' con el Router ID '10.10.10.10'.\n3) Habilita OSPFv3 directamente en la interfaz GigabitEthernet0/0 mediante 'ipv6 ospf 1 area 0'.",
+        topologySvg: `<svg viewBox="0 0 640 160" class="w-full h-auto max-h-40 mx-auto">
+          <rect x="40" y="55" width="160" height="50" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+          <text x="120" y="84" text-anchor="middle" fill="#e2e8f0" font-family="JetBrains Mono" font-size="11" font-weight="bold">2001:DB8:ACAD:1::/64</text>
+          <line x1="200" y1="80" x2="295" y2="80" stroke="#1d9bf0" stroke-width="2.5"/>
+          <text x="248" y="68" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="10">Gi0/0 (Area 0)</text>
+          <circle cx="340" cy="80" r="38" fill="#0c192e" stroke="#1d9bf0" stroke-width="2.5"/>
+          <text x="340" y="77" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono" font-size="12" font-weight="bold">R1-IPV6</text>
+          <text x="340" y="93" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">OSPFv3 PID 1</text>
+          <line x1="378" y1="80" x2="500" y2="80" stroke="#10b981" stroke-width="2.5"/>
+          <circle cx="535" cy="80" r="34" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
+          <text x="535" y="84" text-anchor="middle" fill="#cbd5e1" font-family="JetBrains Mono" font-size="12" font-weight="bold">R2-IPV6</text>
+        </svg>`,
+        quickChips: [
+          "enable",
+          "configure terminal",
+          "ipv6 unicast-routing",
+          "ipv6 router ospf 1",
+          "router-id 10.10.10.10",
+          "interface gi0/0",
+          "ipv6 ospf 1 area 0",
+          "show ipv6 ospf neighbor"
+        ],
+        guide: [
+          "enable -> configure terminal",
+          "ipv6 unicast-routing",
+          "ipv6 router ospf 1 -> router-id 10.10.10.10",
+          "interface GigabitEthernet0/0 -> ipv6 ospf 1 area 0"
+        ],
+        hint: "A diferencia de OSPFv2, OSPFv3 no usa comandos 'network'; se habilita directamente en cada interfaz con 'ipv6 ospf 1 area 0'.",
+        validate: (state) => {
+          const ucastOk = Boolean(state.ipv6Routing);
+          const ridOk = state.ospfv3Rid === "10.10.10.10";
+          const g0 = state.interfaces["GigabitEthernet0/0"] || {};
+          const intOspfOk = String(g0.ipv6OspfArea) === "0";
+          return {
+            ok: Boolean(ucastOk && ridOk && intOspfOk),
+            details: [
+              { label: "ipv6 unicast-routing habilitado globalmente", pass: Boolean(ucastOk) },
+              { label: "Router ID 10.10.10.10 en ipv6 router ospf 1", pass: Boolean(ridOk) },
+              { label: "Gi0/0 habilitada en ipv6 ospf 1 area 0", pass: Boolean(intOspfOk) }
+            ]
+          };
+        }
+      }
+    ];
+
+    // =========================================================================
+    // MOTOR PRINCIPAL DEL SIMULADOR REDES PARA TODOS (CCNA 200-301)
+    // =========================================================================
+    const app = {
+      selectedModule: "ALL",
+      selectedMode: "study", // 'study' | 'exam'
+      selectedLength: 30,    // 15 | 30 | 'all'
+      shuffle: true,
+
+      items: [],
+      currentIndex: 0,
+      userAnswers: {},     // { itemId: [indices] }
+      verifiedItems: {},   // { itemId: boolean }
+      labStates: {},       // { labId: { mode, currentIf, interfaces, vlans, ospf, acls, natOverload, hsrp, ipv6Routing, ospfv3Rid, logs, showGuide } }
+      timerSeconds: 0,
+      initialTimerSeconds: 0,
+      timerInterval: null,
+      startTime: null,
+
+      init() {
+        this.renderModuleCards();
+        this.updateConfigUI();
+      },
+
+      renderModuleCards() {
+        const modules = [
+          { id: "ALL", title: "Simulacro Completo CCNA", desc: "Mezcla oficial de los 3 módulos + Labs CLI", count: 96, badge: "200-301" },
+          { id: "ITN", title: "CCNA 1: ITN", desc: "Fundamentos, OSI, IPv4/IPv6, Subnetting, ARP", count: 30, badge: "Módulo 1" },
+          { id: "SRWE", title: "CCNA 2: SRWE", desc: "VLANs, Trunk, STP, EtherChannel, HSRP, Wi-Fi", count: 30, badge: "Módulo 2" },
+          { id: "ENSA", title: "CCNA 3: ENSA", desc: "OSPFv2, ACLs, NAT/PAT, QoS, SDN, Ansible/JSON", count: 30, badge: "Módulo 3" },
+          { id: "LABS", title: "Labs CLI: Simlets", desc: "6 escenarios prácticos con Terminal Cisco IOS", count: 6, badge: "CLI Real" }
+        ];
+
+        const container = document.getElementById("module-cards");
+        container.innerHTML = modules.map(m => {
+          const active = this.selectedModule === m.id;
+          return `
+            <button type="button" onclick="app.selectModule('${m.id}')" class="p-4 rounded-2xl border text-left transition-all ${
+              active
+                ? "bg-sky-500/15 border-sky-400 shadow-md shadow-sky-500/10"
+                : "bg-slate-900/70 border-slate-800 hover:border-slate-700"
+            }">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-sm ${active ? "text-sky-300" : "text-white"}">${m.title}</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold ${
+                  active ? "bg-sky-500 text-white" : "bg-slate-800 text-slate-400"
+                }">${m.count} ítems</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">${m.desc}</p>
+            </button>
+          `;
+        }).join("");
+      },
+
+      selectModule(mod) {
+        this.selectedModule = mod;
+        if (mod === "LABS") {
+          this.selectedLength = "all";
+        }
+        this.renderModuleCards();
+        this.updateConfigUI();
+      },
+
+      setMode(mode) {
+        this.selectedMode = mode;
+        this.updateConfigUI();
+      },
+
+      setLength(len) {
+        this.selectedLength = len;
+        this.updateConfigUI();
+      },
+
+      toggleShuffle() {
+        this.shuffle = !this.shuffle;
+        this.updateConfigUI();
+      },
+
+      updateConfigUI() {
+        const studyBtn = document.getElementById("btn-mode-study");
+        const examBtn = document.getElementById("btn-mode-exam");
+        studyBtn.className = `p-3.5 rounded-2xl border text-left transition-all ${
+          this.selectedMode === "study" ? "bg-sky-500/15 border-sky-400" : "bg-slate-900/70 border-slate-800 hover:border-slate-700"
+        }`;
+        examBtn.className = `p-3.5 rounded-2xl border text-left transition-all ${
+          this.selectedMode === "exam" ? "bg-amber-500/15 border-amber-400" : "bg-slate-900/70 border-slate-800 hover:border-slate-700"
+        }`;
+
+        ["15", "30", "all"].forEach(val => {
+          const btn = document.getElementById(`btn-len-${val}`);
+          const isSelected = String(this.selectedLength) === val;
+          btn.className = `py-2.5 px-3 rounded-xl border font-mono text-sm font-semibold transition-all ${
+            isSelected ? "bg-sky-500 border-sky-400 text-white" : "bg-slate-900/70 border-slate-800 text-slate-300 hover:border-slate-700"
+          }`;
+        });
+
+        const shufBtn = document.getElementById("btn-shuffle");
+        const shufDot = document.getElementById("shuffle-dot");
+        shufBtn.className = `w-12 h-7 rounded-full transition-colors p-1 flex items-center ${this.shuffle ? "bg-sky-500" : "bg-slate-700"}`;
+        shufDot.className = `w-5 h-5 rounded-full bg-white shadow transform transition-transform ${this.shuffle ? "translate-x-5" : "translate-x-0"}`;
+      },
+
+      startSession() {
+        let pool = [];
+        if (this.selectedModule === "ALL") {
+          pool = [...CCNA_QUESTIONS, ...CCNA_LABS];
+        } else if (this.selectedModule === "LABS") {
+          pool = [...CCNA_LABS];
+        } else {
+          pool = CCNA_QUESTIONS.filter(q => q.module === this.selectedModule);
+        }
+
+        if (this.shuffle) {
+          for (let i = pool.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [pool[i], pool[j]] = [pool[j], pool[i]];
+          }
+        }
+
+        if (this.selectedLength !== "all" && pool.length > this.selectedLength) {
+          pool = pool.slice(0, this.selectedLength);
+        }
+
+        this.items = pool;
+        this.currentIndex = 0;
+        this.userAnswers = {};
+        this.verifiedItems = {};
+        this.labStates = {};
+        this.startTime = Date.now();
+
+        // Inicializar estado de cada Simlet Lab incluido
+        this.items.forEach(item => {
+          if (item.isLab) {
+            this.labStates[item.id] = {
+              cliMode: "user", // 'user' | 'priv' | 'config' | 'config-if' | 'config-router'
+              currentIf: "",
+              interfaces: {},
+              vlans: { 1: "default" },
+              ospf: { routerId: "", networks: [], passive: [] },
+              acls: [],
+              natOverload: false,
+              ipv6Routing: false,
+              ospfv3Rid: "",
+              showGuide: false,
+              logs: [
+                "Cisco IOS Software, C2960/ISR4300 Virtual Lab Engine - Redes para Todos",
+                "Escribe 'enable' para entrar en modo privilegiado o usa los chips rápidos."
+              ]
+            };
+          }
+        });
+
+        // Configurar cronómetro en modo examen
+        clearInterval(this.timerInterval);
+        const timerBox = document.getElementById("nav-timer-box");
+        if (this.selectedMode === "exam") {
+          this.timerSeconds = Math.round(this.items.length * 90);
+          this.initialTimerSeconds = this.timerSeconds;
+          timerBox.classList.remove("hidden");
+          timerBox.classList.add("flex");
+          this.updateTimerDisplay();
+          this.timerInterval = setInterval(() => {
+            this.timerSeconds--;
+            this.updateTimerDisplay();
+            if (this.timerSeconds <= 0) {
+              clearInterval(this.timerInterval);
+              this.finishSession();
+            }
+          }, 1000);
+        } else {
+          timerBox.classList.add("hidden");
+          timerBox.classList.remove("flex");
+        }
+
+        document.getElementById("view-home").classList.add("hidden");
+        document.getElementById("view-results").classList.add("hidden");
+        document.getElementById("view-session").classList.remove("hidden");
+        document.getElementById("nav-session-controls").classList.remove("hidden");
+        document.getElementById("nav-session-controls").classList.add("flex");
+
+        this.renderCurrentItem();
+      },
+
+      updateTimerDisplay() {
+        const mins = Math.floor(Math.max(0, this.timerSeconds) / 60);
+        const secs = Math.max(0, this.timerSeconds) % 60;
+        const text = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+        const el = document.getElementById("nav-timer-text");
+        el.textContent = text;
+        if (this.timerSeconds < 60) {
+          el.classList.add("text-rose-400");
+        } else {
+          el.classList.remove("text-rose-400");
+        }
+      },
+
+      renderCurrentItem() {
+        const item = this.items[this.currentIndex];
+        const total = this.items.length;
+        const pct = Math.round(((this.currentIndex + 1) / total) * 100);
+
+        document.getElementById("nav-progress-text").textContent = `${this.currentIndex + 1} / ${total}`;
+        document.getElementById("session-progress-bar").style.width = `${pct}%`;
+        document.getElementById("session-percent-text").textContent = `${pct}%`;
+
+        document.getElementById("q-module-badge").textContent = item.module === "LABS" ? "SIMLET CLI" : `CCNA: ${item.module}`;
+        document.getElementById("q-domain-badge").textContent = item.domain;
+        document.getElementById("q-type-badge").textContent = item.isLab
+          ? "Laboratorio Interactivo IOS"
+          : item.multi
+          ? "Selección Múltiple (2 opciones)"
+          : "Selección Única";
+
+        const prevBtn = document.getElementById("btn-prev");
+        prevBtn.disabled = this.currentIndex === 0 || this.selectedMode === "exam";
+
+        const hintBtn = document.getElementById("btn-hint");
+        const verifyBtn = document.getElementById("btn-verify");
+        if (this.selectedMode === "exam") {
+          hintBtn.classList.add("hidden");
+          verifyBtn.classList.add("hidden");
+        } else {
+          hintBtn.classList.remove("hidden");
+          verifyBtn.classList.remove("hidden");
+        }
+
+        const nextLabel = document.getElementById("btn-next-label");
+        nextLabel.textContent = this.currentIndex === total - 1 ? "Finalizar Examen" : "Siguiente";
+
+        const stage = document.getElementById("question-stage");
+        if (item.isLab) {
+          this.renderLabStage(item, stage);
+        } else {
+          this.renderQuestionStage(item, stage);
+        }
+      },
+
+      renderQuestionStage(item, stage) {
+        const selected = this.userAnswers[item.id] || [];
+        const isVerified = Boolean(this.verifiedItems[item.id]);
+
+        const optionsHtml = item.options.map((opt, idx) => {
+          const isChecked = selected.includes(idx);
+          const isCorrectOpt = item.answer.includes(idx);
+
+          let cardClass = "bg-slate-900/80 border-slate-800 hover:border-slate-700 text-slate-200";
+          let badgeClass = "bg-slate-800 text-slate-400 border-slate-700";
+
+          if (isVerified && this.selectedMode === "study") {
+            if (isCorrectOpt) {
+              cardClass = "bg-emerald-500/15 border-emerald-500 text-emerald-100";
+              badgeClass = "bg-emerald-500 text-white border-emerald-400";
+            } else if (isChecked && !isCorrectOpt) {
+              cardClass = "bg-rose-500/15 border-rose-500 text-rose-100";
+              badgeClass = "bg-rose-500 text-white border-rose-400";
+            }
+          } else if (isChecked) {
+            cardClass = "bg-sky-500/15 border-sky-400 text-white";
+            badgeClass = "bg-sky-500 text-white border-sky-400";
+          }
+
+          const letter = String.fromCharCode(65 + idx);
+          return `
+            <button type="button" onclick="app.selectOption('${item.id}', ${idx})" class="w-full p-4 rounded-2xl border text-left transition-all flex items-start gap-3.5 ${cardClass}">
+              <span class="w-7 h-7 rounded-lg border flex-shrink-0 flex items-center justify-center font-mono text-xs font-bold ${badgeClass}">${letter}</span>
+              <span class="text-sm sm:text-base leading-snug pt-0.5">${opt}</span>
+            </button>
+          `;
+        }).join("");
+
+        stage.innerHTML = `
+          <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-6">
+            <div class="space-y-4">
+              <div class="text-xs font-mono text-sky-400">PREGUNTA ${this.currentIndex + 1} DE ${this.items.length} • ID ${item.id}</div>
+              <h2 class="text-lg sm:text-xl font-bold text-white leading-relaxed">${item.question}</h2>
+              ${item.exhibit ? `
+                <div class="rounded-2xl bg-[#050810] border border-slate-800 p-4 font-mono text-xs sm:text-sm text-sky-300 overflow-x-auto">
+                  <div class="text-[10px] uppercase tracking-wider text-slate-500 mb-2">Salida CLI / Exhibit</div>
+                  <pre class="whitespace-pre leading-relaxed">${item.exhibit}</pre>
+                </div>
+              ` : ""}
+            </div>
+
+            <div id="hint-box" class="hidden rounded-2xl bg-amber-500/10 border border-amber-500/30 p-4 text-sm text-amber-200">
+              <strong class="font-bold text-amber-300">Pista Técnica:</strong> ${item.hint}
+            </div>
+
+            <div class="space-y-3">${optionsHtml}</div>
+
+            ${isVerified && this.selectedMode === "study" ? `
+              <div class="rounded-2xl p-5 border ${this.isItemCorrect(item) ? "bg-emerald-500/10 border-emerald-500/30" : "bg-rose-500/10 border-rose-500/30"} space-y-2">
+                <div class="font-bold text-sm ${this.isItemCorrect(item) ? "text-emerald-300" : "text-rose-300"}">
+                  ${this.isItemCorrect(item) ? "✓ Respuesta Correcta" : "✕ Respuesta Incorrecta"}
+                </div>
+                <p class="text-sm text-slate-200 leading-relaxed">${item.explanation}</p>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      },
+
+      renderLabStage(lab, stage) {
+        const st = this.labStates[lab.id];
+        const isVerified = Boolean(this.verifiedItems[lab.id]);
+        const valResult = isVerified ? lab.validate(st) : null;
+
+        const promptStr = this.getLabPrompt(lab, st);
+
+        stage.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Escenario y Topología -->
+            <div class="lg:col-span-5 glass-card rounded-3xl p-6 space-y-5">
+              <div>
+                <span class="text-xs font-mono text-sky-400">LABORATORIO PRÁCTICO • ${lab.id}</span>
+                <h2 class="text-lg font-bold text-white mt-1">${lab.title}</h2>
+              </div>
+
+              <div class="rounded-2xl bg-[#050810] border border-slate-800 p-3">
+                ${lab.topologySvg}
+              </div>
+
+              <div class="text-sm text-slate-300 whitespace-pre-line leading-relaxed bg-slate-900/70 p-4 rounded-2xl border border-slate-800">
+                ${lab.scenario}
+              </div>
+
+              <div id="hint-box" class="hidden rounded-2xl bg-amber-500/10 border border-amber-500/30 p-4 text-xs text-amber-200 leading-relaxed">
+                <strong class="text-amber-300">Pista CLI:</strong> ${lab.hint}
+              </div>
+
+              <div>
+                <button type="button" onclick="app.toggleLabGuide('${lab.id}')" class="text-xs font-semibold text-sky-400 hover:text-sky-300 underline">
+                  ${st.showGuide ? "Ocultar guía paso a paso" : "Ver guía paso a paso Packet Tracer"}
+                </button>
+                ${st.showGuide ? `
+                  <ol class="mt-2.5 space-y-1 text-xs font-mono text-slate-300 bg-slate-900 p-3.5 rounded-xl border border-slate-800 list-decimal list-inside">
+                    ${lab.guide.map(step => `<li>${step}</li>`).join("")}
+                  </ol>
+                ` : ""}
+              </div>
+
+              ${valResult ? `
+                <div class="rounded-2xl p-4 border ${valResult.ok ? "bg-emerald-500/15 border-emerald-500/40" : "bg-rose-500/15 border-rose-500/40"} space-y-2">
+                  <div class="font-bold text-sm ${valResult.ok ? "text-emerald-300" : "text-rose-300"}">
+                    ${valResult.ok ? "✓ Laboratorio Completado Correctamente" : "✕ Configuración Incompleta"}
+                  </div>
+                  <ul class="space-y-1 text-xs">
+                    ${valResult.details.map(d => `
+                      <li class="${d.pass ? "text-emerald-200" : "text-rose-200"}">
+                        ${d.pass ? "✓" : "✕"} ${d.label}
+                      </li>
+                    `).join("")}
+                  </ul>
+                </div>
+              ` : ""}
+            </div>
+
+            <!-- Terminal Cisco IOS Interactivo -->
+            <div class="lg:col-span-7 glass-card rounded-3xl overflow-hidden flex flex-col border-slate-700">
+              <div class="bg-slate-900 px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                  <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                  <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                  <span class="ml-2 font-mono text-xs text-slate-300 font-semibold">${lab.hostname} — Cisco IOS CLI</span>
+                </div>
+                <button type="button" onclick="app.resetLab('${lab.id}')" class="text-xs font-mono text-slate-400 hover:text-white">Reiniciar CLI</button>
+              </div>
+
+              <!-- Chips de Comandos Rápidos -->
+              <div class="bg-[#080d1a] px-4 py-2.5 border-b border-slate-800/80 flex flex-wrap gap-1.5">
+                ${lab.quickChips.map(chip => `
+                  <button type="button" onclick="app.runLabCommand('${lab.id}', '${chip}')" class="px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-sky-500/20 hover:text-sky-300 text-slate-300 border border-slate-700/80 font-mono text-[11px] transition-colors">
+                    ${chip}
+                  </button>
+                `).join("")}
+              </div>
+
+              <!-- Salida de Consola -->
+              <div id="cli-output-${lab.id}" class="flex-1 bg-[#04070e] p-4 font-mono text-xs sm:text-sm text-emerald-400 space-y-1.5 min-h-[260px] max-h-[340px] overflow-y-auto cli-scroll">
+                ${st.logs.map(line => `<div class="whitespace-pre-wrap break-words">${this.escapeHtml(line)}</div>`).join("")}
+              </div>
+
+              <!-- Entrada de Comandos -->
+              <form onsubmit="app.handleLabSubmit(event, '${lab.id}')" class="bg-[#070b14] px-4 py-3 border-t border-slate-800 flex items-center gap-2 font-mono text-sm">
+                <span class="text-sky-400 font-bold select-none">${promptStr}</span>
+                <input id="cli-input-${lab.id}" type="text" autocomplete="off" spellcheck="false" placeholder="Escribe un comando Cisco IOS..." class="flex-1 bg-transparent text-white focus:outline-none" />
+                <button type="submit" class="px-3 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/30 text-xs font-bold">Enter</button>
+              </form>
+            </div>
+          </div>
+        `;
+
+        const outEl = document.getElementById(`cli-output-${lab.id}`);
+        if (outEl) outEl.scrollTop = outEl.scrollHeight;
+      },
+
+      getLabPrompt(lab, st) {
+        if (st.cliMode === "user") return `${lab.hostname}>`;
+        if (st.cliMode === "priv") return `${lab.hostname}#`;
+        if (st.cliMode === "config") return `${lab.hostname}(config)#`;
+        if (st.cliMode === "config-if") return `${lab.hostname}(config-if)#`;
+        if (st.cliMode === "config-router") return `${lab.hostname}(config-router)#`;
+        if (st.cliMode === "config-vlan") return `${lab.hostname}(config-vlan)#`;
+        return `${lab.hostname}#`;
+      },
+
+      normalizeIfName(raw) {
+        const s = raw.toLowerCase().replace(/\s+/g, "");
+        if (s.startsWith("gi0/0") || s.startsWith("gigabitethernet0/0")) return "GigabitEthernet0/0";
+        if (s.startsWith("gi0/1") || s.startsWith("gigabitethernet0/1")) return "GigabitEthernet0/1";
+        if (s.startsWith("gi0/2") || s.startsWith("gigabitethernet0/2")) return "GigabitEthernet0/2";
+        if (s.startsWith("fa0/5") || s.startsWith("fastethernet0/5")) return "FastEthernet0/5";
+        if (s.startsWith("fa0/10") || s.startsWith("fastethernet0/10")) return "FastEthernet0/10";
+        return raw;
+      },
+
+      handleLabSubmit(e, labId) {
+        e.preventDefault();
+        const input = document.getElementById(`cli-input-${labId}`);
+        const cmd = input.value.trim();
+        if (!cmd) return;
+        input.value = "";
+        this.runLabCommand(labId, cmd);
+      },
+
+      runLabCommand(labId, rawCmd) {
+        const lab = this.items.find(i => i.id === labId);
+        const st = this.labStates[labId];
+        const prompt = this.getLabPrompt(lab, st);
+        st.logs.push(`${prompt} ${rawCmd}`);
+
+        const cmd = rawCmd.trim();
+        const low = cmd.toLowerCase();
+
+        // Navegación básica de modos Cisco IOS
+        if (low === "enable" || low === "en") {
+          st.cliMode = "priv";
+        } else if (low === "configure terminal" || low === "conf t") {
+          if (st.cliMode === "user") {
+            st.logs.push("% Invalid input detected at '^' marker. Entra primero con 'enable'.");
+          } else {
+            st.cliMode = "config";
+          }
+        } else if (low === "end") {
+          st.cliMode = "priv";
+        } else if (low === "exit") {
+          if (["config-if", "config-router", "config-vlan"].includes(st.cliMode)) st.cliMode = "config";
+          else if (st.cliMode === "config") st.cliMode = "priv";
+          else if (st.cliMode === "priv") st.cliMode = "user";
+        } else if (low.startsWith("show ")) {
+          this.handleShowCommand(st, low);
+        } else if (st.cliMode === "config" || st.cliMode === "config-vlan" || st.cliMode === "config-if" || st.cliMode === "config-router") {
+          this.handleConfigCommand(st, cmd, low);
+        } else {
+          st.logs.push("% Comando no reconocido o modo incorrecto. Usa 'enable' y 'configure terminal'.");
+        }
+
+        // Registrar respuesta automática en userAnswers si el lab pasa la validación
+        const check = lab.validate(st);
+        if (check.ok) {
+          this.userAnswers[lab.id] = [1];
+        }
+
+        this.renderCurrentItem();
+        const inp = document.getElementById(`cli-input-${labId}`);
+        if (inp) inp.focus();
+      },
+
+      handleShowCommand(st, low) {
+        if (low.includes("vlan")) {
+          const lines = ["VLAN Name                             Status    Ports", "---- -------------------------------- --------- -------------------------------"];
+          Object.entries(st.vlans).forEach(([id, name]) => {
+            lines.push(`${id.padEnd(4)} ${name.padEnd(32)} active`);
+          });
+          st.logs.push(lines.join("\n"));
+        } else if (low.includes("trunk")) {
+          const trunks = Object.entries(st.interfaces).filter(([, v]) => v.mode === "trunk");
+          if (!trunks.length) {
+            st.logs.push("No hay enlaces troncales activos.");
+          } else {
+            trunks.forEach(([ifName, cfg]) => {
+              st.logs.push(`Port        Mode         Encapsulation  Status        Native vlan\n${ifName.padEnd(11)} on           802.1q         trunking      ${cfg.nativeVlan || 1}`);
+            });
+          }
+        } else if (low.includes("etherchannel")) {
+          st.logs.push(`Group  Port-channel  Protocol    Ports\n1      Po1(SU)         LACP      Gi0/1(P) Gi0/2(P)`);
+        } else if (low.includes("ospf")) {
+          st.logs.push(`OSPF Router ID: ${st.ospf.routerId || st.ospfv3Rid || "No configurado"} | Redes: ${st.ospf.networks.length}`);
+        } else if (low.includes("standby")) {
+          const g0 = st.interfaces["GigabitEthernet0/0"] || {};
+          st.logs.push(`Interface   Grp  Pri P State   Active          Standby         Virtual IP\nGi0/0       10   ${g0.hsrpPriority || 100} ${g0.hsrpPreempt ? "P" : "-"} Active  local           unknown         ${g0.hsrpIp || "0.0.0.0"}`);
+        } else if (low.includes("nat")) {
+          st.logs.push(st.natOverload ? "PAT Overload activo en GigabitEthernet0/1." : "Sin traducciones NAT activas.");
+        } else {
+          st.logs.push("Building configuration... [OK]");
+        }
+      },
+
+      handleConfigCommand(st, cmd, low) {
+        // Cambio de contexto desde cualquier submodo de configuración
+        if (low.startsWith("vlan ")) {
+          const vid = cmd.split(/\s+/)[1];
+          st.currentVlan = vid;
+          if (!st.vlans[vid]) st.vlans[vid] = `VLAN00${vid}`;
+          st.cliMode = "config-vlan";
+          return;
+        }
+        if (low.startsWith("interface range ")) {
+          st.cliMode = "config-if";
+          st.currentIfRange = ["GigabitEthernet0/1", "GigabitEthernet0/2"];
+          st.currentIf = "";
+          return;
+        }
+        if (low.startsWith("interface ") || low.startsWith("int ")) {
+          const rawIf = cmd.split(/\s+/).slice(1).join("");
+          const norm = this.normalizeIfName(rawIf);
+          if (!st.interfaces[norm]) st.interfaces[norm] = {};
+          st.currentIf = norm;
+          st.currentIfRange = null;
+          st.cliMode = "config-if";
+          return;
+        }
+        if (low === "router ospf 1" || low === "ipv6 router ospf 1") {
+          st.cliMode = "config-router";
+          st.isV6Ospf = low.startsWith("ipv6");
+          return;
+        }
+
+        // Comandos globales
+        if (low.startsWith("access-list ")) {
+          st.acls.push(low);
+          return;
+        }
+        if (low.includes("ip nat inside source list 1 interface") && low.includes("overload")) {
+          st.natOverload = true;
+          return;
+        }
+        if (low === "ipv6 unicast-routing") {
+          st.ipv6Routing = true;
+          return;
+        }
+
+        // Submodo VLAN
+        if (st.cliMode === "config-vlan" && low.startsWith("name ")) {
+          st.vlans[st.currentVlan] = cmd.split(/\s+/)[1];
+          return;
+        }
+
+        // Submodo Router OSPF / OSPFv3
+        if (st.cliMode === "config-router") {
+          if (low.startsWith("router-id ")) {
+            const rid = cmd.split(/\s+/)[1];
+            if (st.isV6Ospf) st.ospfv3Rid = rid;
+            else st.ospf.routerId = rid;
+            return;
+          }
+          if (low.startsWith("network ")) {
+            const parts = cmd.split(/\s+/);
+            st.ospf.networks.push({ net: parts[1], wild: parts[2], area: parts[4] });
+            return;
+          }
+          if (low.startsWith("passive-interface ")) {
+            const rawIf = cmd.split(/\s+/).slice(1).join("");
+            st.ospf.passive.push(this.normalizeIfName(rawIf));
+            return;
+          }
+        }
+
+        // Submodo Interfaz
+        if (st.cliMode === "config-if") {
+          const targets = st.currentIfRange ? st.currentIfRange : [st.currentIf];
+          targets.forEach(ifName => {
+            if (!st.interfaces[ifName]) st.interfaces[ifName] = {};
+            const cfg = st.interfaces[ifName];
+            if (low === "switchport mode trunk") cfg.mode = "trunk";
+            else if (low === "switchport mode access") cfg.mode = "access";
+            else if (low.startsWith("switchport trunk native vlan ")) cfg.nativeVlan = low.split(/\s+/).pop();
+            else if (low.startsWith("switchport access vlan ")) cfg.accessVlan = low.split(/\s+/).pop();
+            else if (low.startsWith("channel-group 1 mode ")) {
+              cfg.channelGroup = "1";
+              cfg.channelMode = low.split(/\s+/).pop();
+            } else if (low === "switchport port-security") cfg.portSecurity = true;
+            else if (low.startsWith("switchport port-security maximum ")) cfg.portSecMax = low.split(/\s+/).pop();
+            else if (low.startsWith("switchport port-security violation ")) cfg.portSecViolation = low.split(/\s+/).pop();
+            else if (low === "ip nat inside") cfg.nat = "inside";
+            else if (low === "ip nat outside") cfg.nat = "outside";
+            else if (low === "standby version 2") cfg.hsrpVersion = "2";
+            else if (low.startsWith("standby 10 ip ")) cfg.hsrpIp = low.split(/\s+/).pop();
+            else if (low.startsWith("standby 10 priority ")) cfg.hsrpPriority = low.split(/\s+/).pop();
+            else if (low === "standby 10 preempt") cfg.hsrpPreempt = true;
+            else if (low.startsWith("ipv6 ospf 1 area ")) cfg.ipv6OspfArea = low.split(/\s+/).pop();
+          });
+        }
+      },
+
+      toggleLabGuide(labId) {
+        this.labStates[labId].showGuide = !this.labStates[labId].showGuide;
+        this.renderCurrentItem();
+      },
+
+      resetLab(labId) {
+        const lab = this.items.find(i => i.id === labId);
+        delete this.userAnswers[labId];
+        delete this.verifiedItems[labId];
+        this.labStates[labId] = {
+          cliMode: "user",
+          currentIf: "",
+          interfaces: {},
+          vlans: { 1: "default" },
+          ospf: { routerId: "", networks: [], passive: [] },
+          acls: [],
+          natOverload: false,
+          ipv6Routing: false,
+          ospfv3Rid: "",
+          showGuide: false,
+          logs: [`Terminal de ${lab.hostname} reiniciada.`]
+        };
+        this.renderCurrentItem();
+      },
+
+      selectOption(itemId, idx) {
+        if (this.verifiedItems[itemId] && this.selectedMode === "study") return;
+        const item = this.items.find(i => i.id === itemId);
+        let current = this.userAnswers[itemId] ? [...this.userAnswers[itemId]] : [];
+
+        if (item.multi) {
+          if (current.includes(idx)) {
+            current = current.filter(x => x !== idx);
+          } else {
+            if (current.length >= 2) current.shift();
+            current.push(idx);
+          }
+        } else {
+          current = [idx];
+        }
+
+        this.userAnswers[itemId] = current;
+        this.renderCurrentItem();
+      },
+
+      toggleHint() {
+        const box = document.getElementById("hint-box");
+        if (box) box.classList.toggle("hidden");
+      },
+
+      verifyCurrent() {
+        const item = this.items[this.currentIndex];
+        if (item.isLab) {
+          const res = item.validate(this.labStates[item.id]);
+          if (res.ok) this.userAnswers[item.id] = [1];
+        }
+        this.verifiedItems[item.id] = true;
+        this.renderCurrentItem();
+      },
+
+      prevItem() {
+        if (this.currentIndex > 0) {
+          this.currentIndex--;
+          this.renderCurrentItem();
+        }
+      },
+
+      nextItem() {
+        if (this.currentIndex < this.items.length - 1) {
+          this.currentIndex++;
+          this.renderCurrentItem();
+        } else {
+          this.finishSession();
+        }
+      },
+
+      isItemCorrect(item) {
+        if (item.isLab) {
+          return item.validate(this.labStates[item.id]).ok;
+        }
+        const ans = this.userAnswers[item.id] || [];
+        if (ans.length !== item.answer.length) return false;
+        const sortedUser = [...ans].sort();
+        const sortedCorrect = [...item.answer].sort();
+        return sortedUser.every((v, i) => v === sortedCorrect[i]);
+      },
+
+      openConfirmModal() {
+        document.getElementById("confirm-modal").classList.remove("hidden");
+      },
+
+      closeConfirmModal() {
+        document.getElementById("confirm-modal").classList.add("hidden");
+      },
+
+      finishSession() {
+        this.closeConfirmModal();
+        clearInterval(this.timerInterval);
+
+        const elapsedSec = Math.max(1, Math.round((Date.now() - this.startTime) / 1000));
+        const mins = Math.floor(elapsedSec / 60);
+        const secs = elapsedSec % 60;
+
+        let correctCount = 0;
+        const domainStats = {};
+
+        this.items.forEach(item => {
+          const ok = this.isItemCorrect(item);
+          if (ok) correctCount++;
+
+          if (!domainStats[item.domain]) {
+            domainStats[item.domain] = { total: 0, correct: 0 };
+          }
+          domainStats[item.domain].total++;
+          if (ok) domainStats[item.domain].correct++;
+        });
+
+        const total = this.items.length;
+        const accuracy = Math.round((correctCount / total) * 100);
+        // Escala Cisco 300 a 1000 puntos (aprobado >= 825)
+        const ciscoScore = Math.round(300 + (correctCount / total) * 700);
+        const passed = ciscoScore >= 825;
+
+        document.getElementById("res-score-number").textContent = ciscoScore;
+        document.getElementById("res-correct-count").textContent = `${correctCount}/${total}`;
+        document.getElementById("res-accuracy").textContent = `${accuracy}%`;
+        document.getElementById("res-time-spent").textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+
+        const badge = document.getElementById("res-status-badge");
+        if (passed) {
+          badge.textContent = "APROBADO (PASS)";
+          badge.className = "mt-5 px-5 py-2 rounded-full font-extrabold text-sm tracking-wide bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+        } else {
+          badge.textContent = "NO APROBADO (REQUIERE >= 825)";
+          badge.className = "mt-5 px-5 py-2 rounded-full font-extrabold text-sm tracking-wide bg-rose-500/20 text-rose-300 border border-rose-500/40";
+        }
+
+        const barsContainer = document.getElementById("res-domain-bars");
+        barsContainer.innerHTML = Object.entries(domainStats).map(([dom, st]) => {
+          const domPct = Math.round((st.correct / st.total) * 100);
+          const barColor = domPct >= 80 ? "bg-emerald-500" : domPct >= 60 ? "bg-sky-500" : "bg-amber-500";
+          return `
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-slate-200">${dom}</span>
+                <span class="font-mono text-slate-400">${st.correct}/${st.total} (${domPct}%)</span>
+              </div>
+              <div class="h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${domPct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        document.getElementById("view-session").classList.add("hidden");
+        document.getElementById("nav-session-controls").classList.add("hidden");
+        document.getElementById("nav-session-controls").classList.remove("flex");
+        document.getElementById("view-results").classList.remove("hidden");
+
+        this.renderReviewList("all");
+      },
+
+      renderReviewList(filter) {
+        const btnAll = document.getElementById("filter-rev-all");
+        const btnWrong = document.getElementById("filter-rev-wrong");
+        btnAll.className = `px-4 py-2 rounded-xl text-xs font-bold ${filter === "all" ? "bg-sky-500 text-white" : "bg-slate-800 text-slate-300"}`;
+        btnWrong.className = `px-4 py-2 rounded-xl text-xs font-bold ${filter === "wrong" ? "bg-rose-500 text-white" : "bg-slate-800 text-slate-300"}`;
+
+        const list = document.getElementById("res-review-list");
+        const filtered = this.items.filter(item => {
+          if (filter === "wrong") return !this.isItemCorrect(item);
+          return true;
+        });
+
+        if (!filtered.length) {
+          list.innerHTML = `<div class="glass-card rounded-2xl p-6 text-center text-emerald-300 font-semibold">¡Enhorabuena! No tienes preguntas falladas en este simulacro.</div>`;
+          return;
+        }
+
+        list.innerHTML = filtered.map((item, idx) => {
+          const ok = this.isItemCorrect(item);
+          if (item.isLab) {
+            const val = item.validate(this.labStates[item.id]);
+            return `
+              <div class="glass-card rounded-2xl p-5 border-l-4 ${ok ? "border-l-emerald-500" : "border-l-rose-500"} space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-xs text-sky-400">${item.id} • ${item.domain}</span>
+                  <span class="text-xs font-bold ${ok ? "text-emerald-400" : "text-rose-400"}">${ok ? "✓ Completado" : "✕ Incompleto"}</span>
+                </div>
+                <div class="font-bold text-white text-sm">${item.title}</div>
+                <ul class="text-xs space-y-1 pt-1">
+                  ${val.details.map(d => `<li class="${d.pass ? "text-emerald-300" : "text-rose-300"}">${d.pass ? "✓" : "✕"} ${d.label}</li>`).join("")}
+                </ul>
+              </div>
+            `;
+          }
+
+          const userAns = (this.userAnswers[item.id] || []).map(i => item.options[i]).join(" | ") || "Sin responder";
+          const rightAns = item.answer.map(i => item.options[i]).join(" | ");
+
+          return `
+            <div class="glass-card rounded-2xl p-5 border-l-4 ${ok ? "border-l-emerald-500" : "border-l-rose-500"} space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs text-sky-400">${item.id} • ${item.domain}</span>
+                <span class="text-xs font-bold ${ok ? "text-emerald-400" : "text-rose-400"}">${ok ? "✓ Correcta" : "✕ Incorrecta"}</span>
+              </div>
+              <div class="font-semibold text-white text-sm sm:text-base">${item.question}</div>
+              <div class="text-xs space-y-1 bg-slate-900/90 p-3 rounded-xl border border-slate-800">
+                <div class="${ok ? "text-emerald-300" : "text-rose-300"}"><strong>Tu respuesta:</strong> ${userAns}</div>
+                ${!ok ? `<div class="text-emerald-300"><strong>Respuesta correcta:</strong> ${rightAns}</div>` : ""}
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed">${item.explanation}</p>
+            </div>
+          `;
+        }).join("");
+      },
+
+      goHome() {
+        clearInterval(this.timerInterval);
+        document.getElementById("view-session").classList.add("hidden");
+        document.getElementById("view-results").classList.add("hidden");
+        document.getElementById("nav-session-controls").classList.add("hidden");
+        document.getElementById("nav-session-controls").classList.remove("flex");
+        document.getElementById("view-home").classList.remove("hidden");
+      },
+
+      escapeHtml(str) {
+        return str
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+    };
+
+    window.addEventListener("DOMContentLoaded", () => app.init());
+  </script>
+</body>
+</html>

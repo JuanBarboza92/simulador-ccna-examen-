@@ -3,7 +3,7 @@
 Plataforma web gratuita y autocontenida diseñada para practicar y evaluar conocimientos técnicos de **Cisco CCNA (200-301)**, combinando preguntas tipo examen oficial con laboratorios prácticos de consola **Cisco IOS**.
 
 🔗 **Accede al simulador en vivo aquí:** 
-https://github.com/JuanBarboza92/simulador-ccna-examen-/tree/main
+[https://juanbarboza92.github.io/simulador-ccna-examen-/](https://juanbarboza92.github.io/simulador-ccna-examen-/)
 
 ---
 
